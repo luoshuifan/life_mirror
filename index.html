@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#12161c;--card:#1b212b;--line:#2a323e;--text:#e8ecf1;--dim:#9aa5b1;--accent:#6ea8fe;
---visit:#5cc4ff;--guide:#e0f2ff;--idle:#232c38}
+--visit:#5cc4ff;--guide:rgba(92,196,255,.38);--idle:#232c38}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
@@ -72,7 +72,7 @@ const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
 const GEO = window.CHINA_GEO || {type:"FeatureCollection", features:[]};
 const WORLD = window.WORLD_GEO || {type:"FeatureCollection", features:[]};
-const COLOR = {visit:"#5cc4ff", guide:"#e0f2ff", idle:"#232c38", line:"#3b485b", on:"#ffffff", world:"#151a22", worldLine:"#2c3542"};
+const COLOR = {visit:"#5cc4ff", guide:"#5cc4ff", guideDot:"rgba(92,196,255,.38)", idle:"#232c38", line:"#3b485b", on:"#ffffff", world:"#151a22", worldLine:"#2c3542"};
 const CHINA_CENTER = [35.8, 104.2];
 const PROVINCE_LABEL_ZOOM = 4;
 let mode = "visit";
@@ -137,14 +137,14 @@ function styleFeature(feature){
     color: selected ? COLOR.on : COLOR.line,
     weight: selected ? 2 : 1,
     fillColor: COLOR[tone],
-    fillOpacity: tone === "idle" ? 0.92 : 0.96
+    fillOpacity: tone === "visit" ? 0.92 : (tone === "guide" ? 0.36 : 0.92)
   };
 }
 
 function renderLegend(){
   document.getElementById("legend").innerHTML = mode === "guide"
-    ? '<span><i class="dot" style="background:' + COLOR.guide + '"></i>攻略中</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没有攻略</span>'
-    : '<span><i class="dot" style="background:' + COLOR.visit + '"></i>走过</span><span><i class="dot" style="background:' + COLOR.guide + '"></i>攻略中</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没去过</span>';
+    ? '<span><i class="dot" style="background:' + COLOR.guideDot + '"></i>攻略中</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没有攻略</span>'
+    : '<span><i class="dot" style="background:' + COLOR.visit + '"></i>走过</span><span><i class="dot" style="background:' + COLOR.guideDot + '"></i>攻略中</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没去过</span>';
 }
 
 function renderChips(){
@@ -294,7 +294,7 @@ function addWorldLabel(feature, m){
 function paintLabel(key, mk){
   const el = mk.getElement && mk.getElement();
   if (!el) return;
-  el.classList.toggle("onlight", provinceTone(key) === "guide");
+  el.classList.remove("onlight");
 }
 
 function updateLabelColors(){
