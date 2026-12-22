@@ -32,6 +32,8 @@ h1{margin:6px 0;font-size:24px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 0;color:var(--dim);font-size:12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;border:1px solid #fff}
 .leaflet-container{background:#0e1218;font:inherit}
+.plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;text-shadow:0 0 3px #0e1218,0 0 6px #0e1218;white-space:nowrap;pointer-events:none}
+.plabel.tiny{font-size:10px}
 @media (max-width:860px){
   .stage{grid-template-columns:1fr}
   .panel{height:280px}
@@ -59,6 +61,7 @@ h1{margin:6px 0;font-size:24px}
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/world.js"></script>
 <script src="data/china.js"></script>
 <script src="data/trips.js"></script>
 <script src="data/guides.js"></script>
@@ -66,7 +69,9 @@ h1{margin:6px 0;font-size:24px}
 const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
 const GEO = window.CHINA_GEO || {type:"FeatureCollection", features:[]};
-const COLOR = {visit:"#2f9e44", guide:"#e8590c", idle:"#1b212b", line:"#2a323e", on:"#6ea8fe"};
+const WORLD = window.WORLD_GEO || {type:"FeatureCollection", features:[]};
+const COLOR = {visit:"#2f9e44", guide:"#e8590c", idle:"#1b212b", line:"#2a323e", on:"#6ea8fe", world:"#161b22", worldLine:"#2c3542"};
+const CHINA_CENTER = [35.8, 104.2];
 let mode = "visit";
 let province = "";
 let map;
@@ -132,7 +137,7 @@ function styleFeature(feature){
     color: selected ? COLOR.on : COLOR.line,
     weight: selected ? 2 : 1,
     fillColor: fillColor(name),
-    fillOpacity: activeSet()[key] ? 0.88 : 0.7
+    fillOpacity: activeSet()[key] ? 0.88 : 0.78
   };
 }
 
@@ -183,9 +188,30 @@ function refresh(){
   });
 }
 
+function addLabel(feature, m){
+  const props = feature.properties || {};
+  const pt = props.centroid || props.center;
+  if (!pt) return;
+  const key = shortName(props.name);
+  const tiny = key.length >= 3 || ["北京","天津","上海","重庆","香港","澳门","宁夏","海南"].indexOf(key) >= 0;
+  L.marker([pt[1], pt[0]], {
+    interactive: false,
+    keyboard: false,
+    icon: L.divIcon({
+      className: "plabel" + (tiny ? " tiny" : ""),
+      html: key,
+      iconSize: [56, 16],
+      iconAnchor: [28, 8]
+    })
+  }).addTo(m);
+}
+
 function makeMap(){
-  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false}).setView([35.8, 104.1], 4);
-  const bounds = [];
+  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:3, maxZoom:8}).setView(CHINA_CENTER, 4);
+  L.geoJSON(WORLD, {
+    style: {color: COLOR.worldLine, weight: 0.8, fillColor: COLOR.world, fillOpacity: 1},
+    interactive: false
+  }).addTo(m);
   layer = L.geoJSON(GEO, {
     filter: function(feature){
       return feature.properties && feature.properties.name;
@@ -199,20 +225,17 @@ function makeMap(){
       });
       lyr.on("mouseover", function(){ lyr.setStyle({weight:2, color:COLOR.on}); });
       lyr.on("mouseout", function(){ layer.resetStyle(lyr); lyr.setStyle(styleFeature(feature)); });
-      bounds.push(lyr.getBounds());
+      addLabel(feature, m);
     }
   }).addTo(m);
   L.geoJSON(GEO, {
     filter: function(feature){
       return !(feature.properties && feature.properties.name);
     },
-    style: {color:"#3a4554", weight:1, fill:false}
+    style: {color:"#3a4554", weight:1, fill:false},
+    interactive: false
   }).addTo(m);
-  if (bounds.length){
-    const all = bounds[0];
-    bounds.slice(1).forEach(function(b){ all.extend(b); });
-    m.fitBounds(all, {padding:[12,12]});
-  }
+  m.setView(CHINA_CENTER, 4);
   return m;
 }
 
