@@ -107,26 +107,22 @@ function itemsFor(prov){
   const list = [];
   if (mode === "guide"){
     GUIDES.forEach(function(g){
-      if (!prov || g.province === prov) list.push({title:g.title, meta:(g.region || g.province || "") + (g.summary ? " · " + g.summary : ""), href:g.href, province:g.province});
+      if (!prov || g.province === prov) list.push({title:g.short || g.title, href:g.href, province:g.province});
     });
     return list;
   }
   TRIPS.forEach(function(t){
     const ps = t.provinces || [];
     if (!prov || ps.indexOf(prov) >= 0){
-      list.push({title:t.title, meta:(t.start || "") + (t.route ? " · " + t.route : ""), href:t.href, province:ps.join("、")});
+      list.push({title:t.short || t.title, href:t.href, province:ps.join("、")});
     }
   });
   GUIDES.forEach(function(g){
     if (!prov || g.province === prov){
-      list.push({title:g.title, meta:(g.region || g.province || "") + (g.summary ? " · " + g.summary : ""), href:g.href, province:g.province});
+      list.push({title:g.short || g.title, href:g.href, province:g.province});
     }
   });
   return list;
-}
-
-function provinceList(){
-  return Object.keys(activeSet()).sort();
 }
 
 function fillColor(name){
@@ -153,11 +149,8 @@ function renderLegend(){
 }
 
 function renderChips(){
-  const names = provinceList();
-  const html = ['<button type="button" data-province="" class="' + (!province ? "on" : "") + '">全部</button>']
-    .concat(names.map(function(p){
-      return '<button type="button" data-province="' + p + '" class="' + (province === p ? "on" : "") + '">' + p + '</button>';
-    }));
+  const html = ['<button type="button" data-province="" class="' + (!province ? "on" : "") + '">全部</button>'];
+  if (province) html.push('<button type="button" data-province="' + province + '" class="on">' + province + '</button>');
   document.getElementById("chips").innerHTML = html.join("");
   document.querySelectorAll("#chips button").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -176,14 +169,13 @@ function renderList(){
     return;
   }
   document.getElementById("plist").innerHTML = list.map(function(item){
-    const inner = '<div class="n">' + item.title + '</div><div class="m">' + item.meta + '</div>';
+    const inner = '<div class="n">' + item.title + '</div>';
     if (!item.href) return '<div class="pitem">' + inner + '</div>';
     return '<a class="pitem" href="' + item.href + '">' + inner + '</a>';
   }).join("");
 }
 
 function refresh(){
-  if (province && !activeSet()[province]) province = "";
   if (layer) layer.setStyle(styleFeature);
   renderLegend();
   renderChips();

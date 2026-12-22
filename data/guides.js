@@ -2,6 +2,7 @@ window.GUIDES = [
   {
     "id": "shunde-guangdong",
     "title": "广东 · 顺德美食与游玩",
+    "short": "顺德",
     "region": "广东 / 顺德",
     "province": "广东",
     "summary": "一张地图，图例开关美食、徒步和博物馆",
