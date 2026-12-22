@@ -122,11 +122,6 @@ function itemsFor(prov){
       list.push({title:t.short || t.title, href:t.href, province:ps.join("、")});
     }
   });
-  GUIDES.forEach(function(g){
-    if (!prov || g.province === prov){
-      list.push({title:g.short || g.title, href:g.href, province:g.province});
-    }
-  });
   return list;
 }
 
