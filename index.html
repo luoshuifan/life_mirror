@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#12161c;--card:#1b212b;--line:#2a323e;--text:#e8ecf1;--dim:#9aa5b1;--accent:#6ea8fe;
---visit:#2f9e44;--guide:#e8590c;--idle:#1b212b}
+--visit:#4dabf7;--guide:#d4ebff;--idle:#1b212b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
@@ -34,6 +34,7 @@ h1{margin:6px 0;font-size:24px}
 .leaflet-container{background:#0e1218;font:inherit}
 .plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;text-shadow:0 0 3px #0e1218,0 0 6px #0e1218;white-space:nowrap;pointer-events:none}
 .plabel.tiny{font-size:10px}
+.plabel.onlight{color:#16324d;text-shadow:0 0 3px #d4ebff,0 0 6px #ffffff}
 .wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.42);font-size:11px;font-weight:500;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
 .clabel{background:transparent;border:0;box-shadow:none;color:#e8ecf1;font-size:16px;font-weight:700;letter-spacing:2px;text-shadow:0 0 4px #0e1218,0 0 8px #0e1218;white-space:nowrap;pointer-events:none}
 @media (max-width:860px){
@@ -72,7 +73,7 @@ const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
 const GEO = window.CHINA_GEO || {type:"FeatureCollection", features:[]};
 const WORLD = window.WORLD_GEO || {type:"FeatureCollection", features:[]};
-const COLOR = {visit:"#2f9e44", guide:"#e8590c", idle:"#1b212b", line:"#2a323e", on:"#6ea8fe", world:"#161b22", worldLine:"#2c3542"};
+const COLOR = {visit:"#4dabf7", guide:"#d4ebff", idle:"#1b212b", line:"#2a323e", on:"#ffffff", world:"#161b22", worldLine:"#2c3542"};
 const CHINA_CENTER = [35.8, 104.2];
 const PROVINCE_LABEL_ZOOM = 4;
 let mode = "visit";
@@ -144,8 +145,8 @@ function styleFeature(feature){
 
 function renderLegend(){
   document.getElementById("legend").innerHTML = mode === "guide"
-    ? '<span><i class="dot" style="background:#e8590c"></i>已做攻略</span><span><i class="dot" style="background:#1b212b"></i>还没有攻略</span>'
-    : '<span><i class="dot" style="background:#2f9e44"></i>走过</span><span><i class="dot" style="background:#1b212b"></i>还没走过</span>';
+    ? '<span><i class="dot" style="background:' + COLOR.guide + '"></i>已做攻略</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没有攻略</span>'
+    : '<span><i class="dot" style="background:' + COLOR.visit + '"></i>走过</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没走过</span>';
 }
 
 function renderChips(){
@@ -180,6 +181,7 @@ function refresh(){
   renderLegend();
   renderChips();
   renderList();
+  updateLabelColors();
   document.querySelectorAll("#modes button").forEach(function(btn){
     btn.classList.toggle("on", btn.getAttribute("data-mode") === mode);
   });
@@ -201,8 +203,9 @@ function addLabel(feature, m){
       iconAnchor: [28, 8]
     })
   });
-  provinceMarkers.push(mk);
+  provinceMarkers.push({key:key, mk:mk});
   if (m.getZoom() >= PROVINCE_LABEL_ZOOM) mk.addTo(m);
+  paintLabel(key, mk);
 }
 
 const COUNTRY_ZH = {
@@ -290,15 +293,29 @@ function addWorldLabel(feature, m){
   }).addTo(m);
 }
 
+function paintLabel(key, mk){
+  const el = mk.getElement && mk.getElement();
+  if (!el) return;
+  el.classList.toggle("onlight", mode === "guide" && !!activeSet()[key]);
+}
+
+function updateLabelColors(){
+  provinceMarkers.forEach(function(item){
+    paintLabel(item.key, item.mk);
+  });
+}
+
 function updateLabelVisibility(){
   if (!map) return;
   const showProvinces = map.getZoom() >= PROVINCE_LABEL_ZOOM;
-  provinceMarkers.forEach(function(mk){
+  provinceMarkers.forEach(function(item){
+    const mk = item.mk;
     if (showProvinces){
       if (!map.hasLayer(mk)) mk.addTo(map);
     }else if (map.hasLayer(mk)){
       map.removeLayer(mk);
     }
+    paintLabel(item.key, mk);
   });
   if (!chinaMarker){
     chinaMarker = L.marker(CHINA_CENTER, {
