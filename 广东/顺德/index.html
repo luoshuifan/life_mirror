@@ -8,7 +8,7 @@
 --food:#e8590c;--hike:#2f9e44;--culture:#1c7ed6;--both:#c084fc}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
 header{padding:16px 0 8px;border-bottom:1px solid var(--line);margin-bottom:16px}
 h1{margin:6px 0;font-size:22px}
 h2{font-size:15px;margin:28px 0 10px;color:var(--accent)}
@@ -19,12 +19,22 @@ a.back{color:var(--dim);font-size:12px;text-decoration:none}
 .nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 .nav a{color:var(--accent);text-decoration:none;font-size:12px;border:1px solid rgba(110,168,254,.28);border-radius:999px;padding:3px 10px}
 .mapbox{margin-bottom:8px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:10px;align-items:stretch}
 .map{height:62vh;min-height:320px;border-radius:12px;border:1px solid var(--line);background:#0e1218;z-index:1}
+.panel{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:320px;height:62vh;overflow:hidden}
+.panel .hd{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
+.panel .hd b{color:var(--text);font-weight:600}
+.plist{flex:1;overflow:auto;padding:6px}
+.plist .empty{color:var(--dim);font-size:12px;padding:16px 10px;text-align:center}
+.pitem{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 10px;color:var(--text);font:inherit;cursor:pointer}
+.pitem:hover,.pitem.on{background:#222b36}
+.pitem .n{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.pitem .m{color:var(--dim);font-size:11.5px;margin:2px 0 0 17px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .legend button{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}
 .legend button.off{opacity:.42;color:var(--dim)}
 .legend button .cnt{color:var(--dim);font-size:11px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff;flex:0 0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
 .card:hover{border-color:var(--accent)}
 .card .n{font-weight:600;font-size:15px}
@@ -42,12 +52,16 @@ a.back{color:var(--dim);font-size:12px;text-decoration:none}
 .leaflet-popup-content{font-size:13px;line-height:1.5}
 .leaflet-popup-content b{font-size:14px}
 .pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr}
+  .panel{height:280px}
+}
 </style></head><body><div class="wrap">
 
 <header>
   <a class="back" href="../../index.html">← 返回天涯海角</a>
   <h1>广东 · 顺德美食与游玩</h1>
-  <div class="sub">顺德是佛山市下辖区。美食、徒步和博物馆都在同一张图上。点图例可开关各类地点，点标记或下面卡片，地图会跳到对应位置。</div>
+  <div class="sub">顺德是佛山市下辖区。美食、徒步和博物馆都在同一张图上。图例开关和右侧名单同步：打开哪一类，地图和名单就显示哪一类。点名单或下面卡片，地图会跳到对应位置。</div>
   <div class="nav">
     <a href="#map">地图</a>
     <a href="#intro">介绍</a>
@@ -57,7 +71,13 @@ a.back{color:var(--dim);font-size:12px;text-decoration:none}
 <h2 id="map">地图</h2>
 <div class="sub">橙色是美食，绿色是徒步自然，蓝色是博物馆人文。李小龙乐园两边都算，用紫色。挨得很近的点会稍微错开。</div>
 <div class="mapbox">
-  <div class="map" id="mapMain"></div>
+  <div class="stage">
+    <div class="map" id="mapMain"></div>
+    <aside class="panel">
+      <div class="hd" id="listHead">全部地点 <b>53</b></div>
+      <div class="plist" id="plist"></div>
+    </aside>
+  </div>
   <div class="legend" id="legend"></div>
 </div>
 
@@ -115,6 +135,7 @@ const GROUPS = [
 const visible = {food:true, hike:true, culture:true, both:true};
 const markers = {};
 let map;
+let activeId = "";
 
 function colorOf(p){ return COLOR[p.group] || COLOR.culture; }
 function groupLabel(p){
@@ -122,6 +143,9 @@ function groupLabel(p){
   if (p.group === "hike") return "徒步自然";
   if (p.group === "both") return "徒步 + 人文";
   return "博物馆人文";
+}
+function shownPlaces(){
+  return PLACES.filter(function(p){ return visible[p.group]; });
 }
 
 function icon(p){
@@ -167,6 +191,7 @@ function addPoints(list){
   list.forEach(function(p){
     const ll = offsetLatLng(p, used);
     const mk = L.marker(ll, {icon: icon(p)}).bindPopup(popupHtml(p));
+    mk.on("click", function(){ setActive(p.id); });
     markers[p.id] = mk;
     if (visible[p.group]) mk.addTo(map);
     bounds.push(ll);
@@ -186,6 +211,35 @@ function applyVisibility(){
   });
 }
 
+function setActive(id){
+  activeId = id || "";
+  document.querySelectorAll("#plist .pitem").forEach(function(el){
+    el.classList.toggle("on", el.getAttribute("data-id") === activeId);
+  });
+  const cur = document.querySelector('#plist .pitem[data-id="' + activeId + '"]');
+  if (cur) cur.scrollIntoView({block:"nearest"});
+}
+
+function renderList(){
+  const list = shownPlaces();
+  const allOn = GROUPS.every(function(g){ return visible[g.key]; });
+  document.getElementById("listHead").innerHTML = (allOn ? "全部地点" : "当前显示") + " <b>" + list.length + "</b>";
+  if (!list.length){
+    document.getElementById("plist").innerHTML = '<div class="empty">图例都关了，名单也一起清空。打开某一类后，这里会重新列出对应地点。</div>';
+    return;
+  }
+  document.getElementById("plist").innerHTML = list.map(function(p){
+    return '<button type="button" class="pitem' + (p.id === activeId ? " on" : "") + '" data-id="' + p.id + '">' +
+      '<div class="n"><i class="dot" style="background:' + colorOf(p) + '"></i>' + p.name + '</div>' +
+      '<div class="m">' + p.town + " · " + p.eat + '</div></button>';
+  }).join("");
+  document.querySelectorAll("#plist .pitem").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      fly(btn.getAttribute("data-id"));
+    });
+  });
+}
+
 function renderLegend(){
   document.getElementById("legend").innerHTML = GROUPS.map(function(g){
     const n = PLACES.filter(function(p){ return p.group === g.key; }).length;
@@ -199,6 +253,7 @@ function renderLegend(){
       visible[key] = !visible[key];
       applyVisibility();
       renderLegend();
+      renderList();
     });
   });
 }
@@ -210,11 +265,13 @@ function fly(id){
     visible[p.group] = true;
     applyVisibility();
     renderLegend();
+    renderList();
   }
   const mk = markers[id];
   if (!mk) return;
   map.setView(mk.getLatLng(), 15);
   mk.openPopup();
+  setActive(id);
   document.getElementById("mapMain").scrollIntoView({behavior:"smooth", block:"center"});
 }
 
@@ -228,6 +285,8 @@ function cardHtml(p){
 map = makeMap("mapMain");
 addPoints(PLACES);
 renderLegend();
+renderList();
+map.invalidateSize();
 
 const cats = ["海鲜锅气","私房鱼生","烧味饭食","火锅","早茶","夜宵","小吃炖品","奶茶咖啡","徒步自然","徒步人文","博物馆人文"];
 cats.forEach(function(cat){
@@ -250,5 +309,6 @@ document.querySelectorAll(".card[data-jump]").forEach(function(el){
     fly(el.getAttribute("data-jump"));
   });
 });
+window.addEventListener("resize", function(){ map.invalidateSize(); });
 </script>
 </body></html>
