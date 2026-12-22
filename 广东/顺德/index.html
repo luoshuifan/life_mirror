@@ -163,13 +163,11 @@ function offsetLatLng(p, used){
 }
 
 function makeMap(id){
-  const map = L.map(id, {scrollWheelZoom:false}).setView([22.84, 113.22], 11);
+  const map = L.map(id, {scrollWheelZoom:true, touchZoom:true}).setView([22.84, 113.22], 11);
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19,
     attribution: "Tiles &copy; Esri"
   }).addTo(map);
-  map.on("click", function(){ map.scrollWheelZoom.enable(); });
-  map.on("mouseout", function(){ map.scrollWheelZoom.disable(); });
   return map;
 }
 
