@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>广东 · 顺德美食与游玩</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#12161c;--card:#1b212b;--line:#2a323e;--text:#e8ecf1;--dim:#9aa5b1;--accent:#6ea8fe;
+--food:#e8590c;--hike:#2f9e44;--culture:#1c7ed6;--both:#c084fc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header{padding:16px 0 8px;border-bottom:1px solid var(--line);margin-bottom:16px}
+h1{margin:6px 0;font-size:22px}
+h2{font-size:15px;margin:28px 0 10px;color:var(--accent)}
+h3{font-size:14px;margin:18px 0 8px;color:var(--text)}
+.sub{color:var(--dim);font-size:13px}
+.sub b{color:var(--text)}
+a.back{color:var(--dim);font-size:12px;text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.nav a{color:var(--accent);text-decoration:none;font-size:12px;border:1px solid rgba(110,168,254,.28);border-radius:999px;padding:3px 10px}
+.mapbox{margin-bottom:8px}
+.map{height:52vh;min-height:280px;border-radius:12px;border:1px solid var(--line);background:#0e1218;z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0;color:var(--dim);font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;border:1px solid #fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.card:hover{border-color:var(--accent)}
+.card .n{font-weight:600;font-size:15px}
+.card .m{color:var(--dim);font-size:12px;margin-top:4px}
+.card .d{font-size:13.5px;margin-top:6px}
+.tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:11px;margin-right:6px;border:1px solid var(--line)}
+.tag.food{color:var(--food);border-color:rgba(232,89,12,.4)}
+.tag.hike{color:var(--hike);border-color:rgba(47,158,68,.4)}
+.tag.culture{color:var(--culture);border-color:rgba(28,126,214,.4)}
+.tag.both{color:var(--both);border-color:rgba(192,132,252,.4)}
+.pair{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:13.5px}
+.pair b{color:var(--text)}
+.pair .w{color:var(--dim);font-size:12.5px;margin-top:4px}
+.note{color:#e8c07a;font-size:12px;margin-top:16px}
+.leaflet-popup-content{font-size:13px;line-height:1.5}
+.leaflet-popup-content b{font-size:14px}
+.pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+</style></head><body><div class="wrap">
+
+<header>
+  <a class="back" href="../../index.html">← 返回天涯海角</a>
+  <h1>广东 · 顺德美食与游玩</h1>
+  <div class="sub">顺德是佛山市下辖区。上面三张图分别看吃、看玩、以及吃和玩叠在一起。点标记或下面卡片，地图会跳到对应位置。</div>
+  <div class="nav">
+    <a href="#food">美食散点</a>
+    <a href="#play">徒步博物馆</a>
+    <a href="#all">重叠总图</a>
+    <a href="#intro">介绍</a>
+  </div>
+</header>
+
+<h2 id="food">美食散点</h2>
+<div class="sub">本地吃过的店，按镇街落在地图上。橙色点是餐厅、小吃、咖啡。</div>
+<div class="mapbox"><div class="map" id="mapFood"></div>
+<div class="legend"><span><i class="dot" style="background:#e8590c"></i>美食</span></div></div>
+
+<h2 id="play">徒步、博物馆与人文自然</h2>
+<div class="sub">绿色是徒步自然，蓝色是博物馆人文。李小龙乐园两边都算，用紫色。</div>
+<div class="mapbox"><div class="map" id="mapPlay"></div>
+<div class="legend">
+  <span><i class="dot" style="background:#2f9e44"></i>徒步自然</span>
+  <span><i class="dot" style="background:#1c7ed6"></i>博物馆人文</span>
+  <span><i class="dot" style="background:#c084fc"></i>徒步 + 人文</span>
+</div></div>
+
+<h2 id="all">两图地标重叠</h2>
+<div class="sub">美食点和游玩点画在同一张图上，方便看吃完去哪、逛完去哪吃。挨得很近的点会稍微错开，避免完全盖住。</div>
+<div class="mapbox"><div class="map" id="mapAll"></div>
+<div class="legend">
+  <span><i class="dot" style="background:#e8590c"></i>美食</span>
+  <span><i class="dot" style="background:#2f9e44"></i>徒步自然</span>
+  <span><i class="dot" style="background:#1c7ed6"></i>博物馆人文</span>
+  <span><i class="dot" style="background:#c084fc"></i>徒步 + 人文</span>
+</div></div>
+
+<h2>附近可以一起去</h2>
+<div id="pairs"></div>
+
+<h2 id="intro">各种介绍</h2>
+<div class="sub">白天适合爬山、逛园、进馆，饭点再落到附近镇街的店。地址、门票和营业时间会变，到店前再核对。</div>
+
+<h3>海鲜与锅气</h3>
+<div id="sec-海鲜锅气"></div>
+<h3>私房菜与鱼生</h3>
+<div id="sec-私房鱼生"></div>
+<h3>烧味与饭食</h3>
+<div id="sec-烧味饭食"></div>
+<h3>火锅</h3>
+<div id="sec-火锅"></div>
+<h3>早茶</h3>
+<div id="sec-早茶"></div>
+<h3>夜宵</h3>
+<div id="sec-夜宵"></div>
+<h3>小吃、炖品与双皮奶</h3>
+<div id="sec-小吃炖品"></div>
+<h3>奶茶与咖啡</h3>
+<div id="sec-奶茶咖啡"></div>
+<h3>徒步与自然</h3>
+<div id="sec-徒步自然"></div>
+<div id="sec-徒步人文"></div>
+<h3>博物馆与人文</h3>
+<div id="sec-博物馆人文"></div>
+
+<h3>按镇街：先玩再吃</h3>
+<div class="card" data-jump="shunfengzhuang"><div class="n">大良</div><div class="d">上午顺峰山庄早茶，接着进顺峰山公园。下午清晖园，再走华盖山栈道。傍晚甲子路吃炸串、双皮奶、炖汤，再去拉叔茶铺或咖啡分子。</div></div>
+<div class="card" data-jump="luyin"><div class="n">容桂</div><div class="d">上午鹿茵酒店早茶，然后马岗森林公园或渔人码头。午饭祈胜邨鱼生，或根哥烧鸡、萍姐牛杂。晚上富华路、海王烧烤或金记火锅。</div></div>
+<div class="card" data-jump="heyuan"><div class="n">北滘</div><div class="d">上午碧江金楼或都宁岗，下午岭南和园、和美术馆。吃饭就在和园里的果然居，或蚝专家、虾炳北滘店。</div></div>
+<div class="card" data-jump="wuzhou"><div class="n">伦教</div><div class="d">沿百里芳华堤围走一段，秋冬可看乌洲水闸落羽杉。午饭品香排骨饭，或去天然居。带小孩可改去长鹿。</div></div>
+<div class="card" data-jump="fengjian"><div class="n">杏坛</div><div class="d">上午逢简水乡，有时间再去右滩状元博物馆。中午或傍晚专程去陈林烧鹅。</div></div>
+<div class="card" data-jump="bruce"><div class="n">勒流、均安、龙江</div><div class="d">勒流可专程去牛一食堂。均安走李小龙乐园、东海绿岛、翠湖公园。龙江爬锦屏山或天湖。这三处离大良、容桂夜宵圈较远，更适合自驾一日。</div></div>
+
+<div class="note">部分小店没有公开精确门牌坐标，图上按街道、村口或附近地标定位，导航时请再搜店名。</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/places.js"></script>
+<script>
+const PLACES = window.PLACES || [];
+const PAIRS = window.NEAR_PAIRS || [];
+const COLOR = {food:"#e8590c", hike:"#2f9e44", culture:"#1c7ed6", both:"#c084fc"};
+const maps = {};
+const markers = {food:{}, play:{}, all:{}};
+
+function colorOf(p){ return COLOR[p.group] || COLOR.culture; }
+function groupLabel(p){
+  if (p.group === "food") return "美食";
+  if (p.group === "hike") return "徒步自然";
+  if (p.group === "both") return "徒步 + 人文";
+  return "博物馆人文";
+}
+function isPlay(p){ return p.group === "hike" || p.group === "culture" || p.group === "both"; }
+
+function icon(p){
+  return L.divIcon({
+    className: "",
+    html: '<div class="pin" style="background:' + colorOf(p) + '"></div>',
+    iconSize: [14,14],
+    iconAnchor: [7,7],
+    popupAnchor: [0,-8]
+  });
+}
+
+function popupHtml(p){
+  return "<b>" + p.name + "</b><br>" + groupLabel(p) + " · " + p.town +
+    "<br>" + p.addr + "<br>" + p.eat + "<br>" + p.note;
+}
+
+function offsetLatLng(p, used){
+  let lat = p.lat, lon = p.lon, k = 0;
+  const key = function(a,b){ return a.toFixed(5) + "," + b.toFixed(5); };
+  while (used[key(lat, lon)]){
+    k += 1;
+    const ang = k * 0.9;
+    lat = p.lat + Math.sin(ang) * 0.00028 * k;
+    lon = p.lon + Math.cos(ang) * 0.00028 * k;
+  }
+  used[key(lat, lon)] = true;
+  return [lat, lon];
+}
+
+function makeMap(id){
+  const map = L.map(id, {scrollWheelZoom:false}).setView([22.84, 113.22], 11);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19,
+    attribution: "Tiles &copy; Esri"
+  }).addTo(map);
+  map.on("click", function(){ map.scrollWheelZoom.enable(); });
+  map.on("mouseout", function(){ map.scrollWheelZoom.disable(); });
+  return map;
+}
+
+function addPoints(map, list, bucket, spread){
+  const used = {};
+  const bounds = [];
+  list.forEach(function(p){
+    const ll = spread ? offsetLatLng(p, used) : [p.lat, p.lon];
+    const m = L.marker(ll, {icon: icon(p)}).addTo(map).bindPopup(popupHtml(p));
+    bucket[p.id] = m;
+    bounds.push(ll);
+  });
+  if (bounds.length) map.fitBounds(bounds, {padding:[24,24]});
+}
+
+function fly(mapKey, id, scroll){
+  const p = PLACES.find(function(x){ return x.id === id; });
+  if (!p) return;
+  const map = maps[mapKey];
+  const m = markers[mapKey][id];
+  if (!map || !m) return;
+  map.setView(m.getLatLng(), 15);
+  m.openPopup();
+  if (scroll){
+    document.getElementById(mapKey === "food" ? "mapFood" : mapKey === "play" ? "mapPlay" : "mapAll")
+      .scrollIntoView({behavior:"smooth", block:"center"});
+  }
+}
+
+function cardHtml(p){
+  return '<div class="card" data-id="' + p.id + '" data-group="' + p.group + '">' +
+    '<div class="n"><span class="tag ' + p.group + '">' + groupLabel(p) + '</span>' + p.name + '</div>' +
+    '<div class="m">' + p.town + " · " + p.addr + (p.approx ? " · 街区定位" : "") + '</div>' +
+    '<div class="d">' + p.eat + "。" + p.note + '</div></div>';
+}
+
+maps.food = makeMap("mapFood");
+maps.play = makeMap("mapPlay");
+maps.all = makeMap("mapAll");
+addPoints(maps.food, PLACES.filter(function(p){ return p.group === "food"; }), markers.food, true);
+addPoints(maps.play, PLACES.filter(isPlay), markers.play, true);
+addPoints(maps.all, PLACES, markers.all, true);
+
+const cats = ["海鲜锅气","私房鱼生","烧味饭食","火锅","早茶","夜宵","小吃炖品","奶茶咖啡","徒步自然","徒步人文","博物馆人文"];
+cats.forEach(function(cat){
+  const box = document.getElementById("sec-" + cat);
+  if (!box) return;
+  box.innerHTML = PLACES.filter(function(p){ return p.cat === cat; }).map(cardHtml).join("");
+});
+
+document.getElementById("pairs").innerHTML = PAIRS.map(function(x){
+  return '<div class="pair"><b>' + x.a + '</b> ↔ <b>' + x.b + '</b><div class="w">' + x.why + '</div></div>';
+}).join("");
+
+document.querySelectorAll(".card[data-id]").forEach(function(el){
+  el.addEventListener("click", function(){
+    const id = el.getAttribute("data-id");
+    const g = el.getAttribute("data-group");
+    fly(g === "food" ? "food" : "play", id, true);
+    fly("all", id, false);
+  });
+});
+document.querySelectorAll(".card[data-jump]").forEach(function(el){
+  el.addEventListener("click", function(){
+    const id = el.getAttribute("data-jump");
+    const p = PLACES.find(function(x){ return x.id === id; });
+    if (!p) return;
+    fly(p.group === "food" ? "food" : "play", id, true);
+    fly("all", id, false);
+  });
+});
+</script>
+</body></html>
