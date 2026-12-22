@@ -50,7 +50,7 @@ h1{margin:6px 0;font-size:24px}
   <h1>天涯海角</h1>
   <div class="modes" id="modes">
     <button type="button" data-mode="visit" class="on"><i class="dot" style="background:var(--visit)"></i>已攻略</button>
-    <button type="button" data-mode="guide" class="on"><i class="dot" style="background:var(--guide)"></i>攻略</button>
+    <button type="button" data-mode="guide" class="on"><i class="dot" style="background:var(--guide)"></i>攻略中</button>
   </div>
 </header>
 
@@ -150,7 +150,7 @@ function styleFeature(feature){
 function renderLegend(){
   const parts = [];
   if (active.visit) parts.push('<span><i class="dot" style="background:' + COLOR.visit + '"></i>已攻略</span>');
-  if (active.guide) parts.push('<span><i class="dot" style="background:' + COLOR.guideDot + '"></i>攻略</span>');
+  if (active.guide) parts.push('<span><i class="dot" style="background:' + COLOR.guideDot + '"></i>攻略中</span>');
   parts.push('<span><i class="dot" style="background:' + COLOR.idle + '"></i>未标记</span>');
   document.getElementById("legend").innerHTML = parts.join("");
 }
@@ -173,10 +173,10 @@ function renderList(){
   const title = province ? province : "全部省份";
   const tags = [];
   if (active.visit) tags.push("已攻略");
-  if (active.guide) tags.push("攻略");
+  if (active.guide) tags.push("攻略中");
   document.getElementById("listHead").innerHTML = title + " · " + (tags.length ? tags.join(" + ") : "未选分类") + " <b>" + total + "</b>";
   if (!active.visit && !active.guide){
-    document.getElementById("plist").innerHTML = '<div class="empty">点击上方「已攻略」或「攻略」显示</div>';
+    document.getElementById("plist").innerHTML = '<div class="empty">点击上方「已攻略」或「攻略中」显示</div>';
     return;
   }
   if (!total){
@@ -192,7 +192,7 @@ function renderList(){
     });
   }
   if (groups.guide.length){
-    html.push('<div class="pgroup"><i class="dot" style="background:' + COLOR.guideDot + '"></i>攻略</div>');
+    html.push('<div class="pgroup"><i class="dot" style="background:' + COLOR.guideDot + '"></i>攻略中</div>');
     groups.guide.forEach(function(item){
       const inner = '<div class="n">' + item.title + '</div>';
       html.push(item.href ? '<a class="pitem" href="' + item.href + '">' + inner + '</a>' : '<div class="pitem">' + inner + '</div>');
