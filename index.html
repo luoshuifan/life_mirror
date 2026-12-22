@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#12161c;--card:#1b212b;--line:#2a323e;--text:#e8ecf1;--dim:#9aa5b1;--accent:#6ea8fe;
---visit:#4dabf7;--guide:#d4ebff;--idle:#1b212b}
+--visit:#5cc4ff;--guide:#e0f2ff;--idle:#232c38}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
@@ -32,11 +32,11 @@ h1{margin:6px 0;font-size:24px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 0;color:var(--dim);font-size:12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;border:1px solid #fff}
 .leaflet-container{background:#0e1218;font:inherit}
-.plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;text-shadow:0 0 3px #0e1218,0 0 6px #0e1218;white-space:nowrap;pointer-events:none}
+.plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;line-height:16px;text-align:center;text-shadow:0 1px 3px rgba(10,18,30,.92),0 0 6px rgba(10,18,30,.8);white-space:nowrap;pointer-events:none}
 .plabel.tiny{font-size:10px}
-.plabel.onlight{color:#16324d;text-shadow:0 0 3px #d4ebff,0 0 6px #ffffff}
-.wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.42);font-size:11px;font-weight:500;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
-.clabel{background:transparent;border:0;box-shadow:none;color:#e8ecf1;font-size:16px;font-weight:700;letter-spacing:2px;text-shadow:0 0 4px #0e1218,0 0 8px #0e1218;white-space:nowrap;pointer-events:none}
+.plabel.onlight{color:#142c47;text-shadow:0 0 3px #e0f2ff,0 0 6px #ffffff}
+.wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.42);font-size:11px;font-weight:500;line-height:16px;text-align:center;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
+.clabel{background:transparent;border:0;box-shadow:none;color:#e8ecf1;font-size:16px;font-weight:700;line-height:22px;text-align:center;letter-spacing:2px;text-shadow:0 0 4px #0e1218,0 0 8px #0e1218;white-space:nowrap;pointer-events:none}
 @media (max-width:860px){
   .stage{grid-template-columns:1fr}
   .panel{height:280px}
@@ -73,7 +73,7 @@ const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
 const GEO = window.CHINA_GEO || {type:"FeatureCollection", features:[]};
 const WORLD = window.WORLD_GEO || {type:"FeatureCollection", features:[]};
-const COLOR = {visit:"#4dabf7", guide:"#d4ebff", idle:"#1b212b", line:"#2a323e", on:"#ffffff", world:"#161b22", worldLine:"#2c3542"};
+const COLOR = {visit:"#5cc4ff", guide:"#e0f2ff", idle:"#232c38", line:"#3b485b", on:"#ffffff", world:"#151a22", worldLine:"#2c3542"};
 const CHINA_CENTER = [35.8, 104.2];
 const PROVINCE_LABEL_ZOOM = 4;
 let mode = "visit";
@@ -90,7 +90,6 @@ function shortName(name){
 function visitProvinces(){
   const set = {};
   TRIPS.forEach(function(t){ (t.provinces || []).forEach(function(p){ set[p] = true; }); });
-  GUIDES.forEach(function(g){ if (g.province) set[g.province] = true; });
   return set;
 }
 
@@ -100,8 +99,13 @@ function guideProvinces(){
   return set;
 }
 
-function activeSet(){
-  return mode === "guide" ? guideProvinces() : visitProvinces();
+function provinceTone(key){
+  const v = visitProvinces()[key];
+  const g = guideProvinces()[key];
+  if (mode === "guide") return g ? "guide" : "idle";
+  if (v) return "visit";
+  if (g) return "guide";
+  return "idle";
 }
 
 function itemsFor(prov){
@@ -127,26 +131,26 @@ function itemsFor(prov){
 }
 
 function fillColor(name){
-  const key = shortName(name);
-  return activeSet()[key] ? COLOR[mode] : COLOR.idle;
+  return COLOR[provinceTone(shortName(name))];
 }
 
 function styleFeature(feature){
   const name = feature.properties && feature.properties.name;
   const key = shortName(name);
+  const tone = provinceTone(key);
   const selected = province && key === province;
   return {
     color: selected ? COLOR.on : COLOR.line,
     weight: selected ? 2 : 1,
-    fillColor: fillColor(name),
-    fillOpacity: activeSet()[key] ? 0.88 : 0.78
+    fillColor: COLOR[tone],
+    fillOpacity: tone === "idle" ? 0.92 : 0.96
   };
 }
 
 function renderLegend(){
   document.getElementById("legend").innerHTML = mode === "guide"
-    ? '<span><i class="dot" style="background:' + COLOR.guide + '"></i>已做攻略</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没有攻略</span>'
-    : '<span><i class="dot" style="background:' + COLOR.visit + '"></i>走过</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没走过</span>';
+    ? '<span><i class="dot" style="background:' + COLOR.guide + '"></i>攻略中</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没有攻略</span>'
+    : '<span><i class="dot" style="background:' + COLOR.visit + '"></i>走过</span><span><i class="dot" style="background:' + COLOR.guide + '"></i>攻略中</span><span><i class="dot" style="background:' + COLOR.idle + '"></i>还没去过</span>';
 }
 
 function renderChips(){
@@ -296,7 +300,7 @@ function addWorldLabel(feature, m){
 function paintLabel(key, mk){
   const el = mk.getElement && mk.getElement();
   if (!el) return;
-  el.classList.toggle("onlight", mode === "guide" && !!activeSet()[key]);
+  el.classList.toggle("onlight", provinceTone(key) === "guide");
 }
 
 function updateLabelColors(){
@@ -337,7 +341,7 @@ function updateLabelVisibility(){
 }
 
 function makeMap(){
-  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:2, maxZoom:8}).setView(CHINA_CENTER, 4);
+  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:2, maxZoom:10}).setView(CHINA_CENTER, 4);
   L.geoJSON(WORLD, {
     style: {color: COLOR.worldLine, weight: 0.8, fillColor: COLOR.world, fillOpacity: 1},
     interactive: false,
@@ -361,6 +365,10 @@ function makeMap(){
       addLabel(feature, m);
     }
   }).addTo(m);
+  layer.eachLayer(function(lyr){
+    const key = shortName(lyr.feature && lyr.feature.properties && lyr.feature.properties.name);
+    if (key === "香港" || key === "澳门") lyr.bringToFront();
+  });
   L.geoJSON(GEO, {
     filter: function(feature){
       return !(feature.properties && feature.properties.name);
