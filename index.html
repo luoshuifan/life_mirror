@@ -34,6 +34,7 @@ h1{margin:6px 0;font-size:24px}
 .leaflet-container{background:#0e1218;font:inherit}
 .plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;text-shadow:0 0 3px #0e1218,0 0 6px #0e1218;white-space:nowrap;pointer-events:none}
 .plabel.tiny{font-size:10px}
+.wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.42);font-size:11px;font-weight:500;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
 @media (max-width:860px){
   .stage{grid-template-columns:1fr}
   .panel{height:280px}
@@ -206,11 +207,70 @@ function addLabel(feature, m){
   }).addTo(m);
 }
 
+const COUNTRY_ZH = {
+  "Mongolia":"蒙古","Russia":"俄罗斯","Japan":"日本","North Korea":"朝鲜","South Korea":"韩国",
+  "India":"印度","Vietnam":"越南","Laos":"老挝","Myanmar":"缅甸","Thailand":"泰国",
+  "Cambodia":"柬埔寨","Nepal":"尼泊尔","Bhutan":"不丹","Bangladesh":"孟加拉国",
+  "Pakistan":"巴基斯坦","Afghanistan":"阿富汗","Kazakhstan":"哈萨克斯坦",
+  "Kyrgyzstan":"吉尔吉斯斯坦","Tajikistan":"塔吉克斯坦","Uzbekistan":"乌兹别克斯坦",
+  "Turkmenistan":"土库曼斯坦","Philippines":"菲律宾","Malaysia":"马来西亚",
+  "Indonesia":"印度尼西亚","Brunei":"文莱","Sri Lanka":"斯里兰卡"
+};
+
+function ringCenter(ring){
+  let x = 0, y = 0, n = 0;
+  (ring || []).forEach(function(pt){
+    x += pt[0];
+    y += pt[1];
+    n += 1;
+  });
+  return n ? [x / n, y / n] : null;
+}
+
+function featureCenter(feature){
+  const g = feature.geometry || {};
+  if (g.type === "Polygon") return ringCenter(g.coordinates && g.coordinates[0]);
+  if (g.type === "MultiPolygon"){
+    let best = null, bestLen = 0;
+    (g.coordinates || []).forEach(function(poly){
+      const ring = poly && poly[0];
+      if (ring && ring.length > bestLen){
+        bestLen = ring.length;
+        best = ringCenter(ring);
+      }
+    });
+    return best;
+  }
+  return null;
+}
+
+function addWorldLabel(feature, m){
+  const name = feature.properties && feature.properties.name;
+  if (!name || name === "China" || name === "Taiwan") return;
+  const pt = featureCenter(feature);
+  if (!pt) return;
+  if (pt[0] < 55 || pt[0] > 150 || pt[1] < 0 || pt[1] > 62) return;
+  const text = COUNTRY_ZH[name] || name;
+  L.marker([pt[1], pt[0]], {
+    interactive: false,
+    keyboard: false,
+    icon: L.divIcon({
+      className: "wlabel",
+      html: text,
+      iconSize: [88, 16],
+      iconAnchor: [44, 8]
+    })
+  }).addTo(m);
+}
+
 function makeMap(){
   const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:3, maxZoom:8}).setView(CHINA_CENTER, 4);
   L.geoJSON(WORLD, {
     style: {color: COLOR.worldLine, weight: 0.8, fillColor: COLOR.world, fillOpacity: 1},
-    interactive: false
+    interactive: false,
+    onEachFeature: function(feature){
+      addWorldLabel(feature, m);
+    }
   }).addTo(m);
   layer = L.geoJSON(GEO, {
     filter: function(feature){
