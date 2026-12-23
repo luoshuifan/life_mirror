@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-<title>行程与地图</title>
+<title>长白山秋色 + 哈尔滨收尾</title>
+<meta name="description" content="长白山秋色与哈尔滨收尾的 8 天行程、地图与住宿安排。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#10141a;--card:#1a212b;--line:#2c3644;--text:#e8ecf1;--dim:#9aa5b1;--accent:#5cc4ff}
@@ -15,10 +17,17 @@ h2{font-size:15px;margin:26px 0 10px;color:var(--accent)}
 .badge{display:inline-block;background:#222b36;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:3px 11px;font-size:11px}
 .badge b{color:var(--accent)}
 a.back{color:var(--dim);font-size:12px;text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.nav a{color:var(--accent);text-decoration:none;font-size:12px;border:1px solid rgba(92,196,255,.28);border-radius:999px;padding:4px 10px}
+.mapwrap{position:relative}
+.mapload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0e1218;color:var(--dim);font-size:13px;z-index:500;border-radius:12px;pointer-events:none}
 #map{height:56vh;min-height:300px;border-radius:12px;border:1px solid var(--line);background:#0e1218;z-index:1}
 #map:fullscreen{height:100vh!important;width:100vw!important;border-radius:0;border:0;position:fixed;inset:0;z-index:9999}
 #map:-webkit-full-screen{height:100vh!important;width:100vw!important;border-radius:0;position:fixed;inset:0;z-index:9999}
-.fsbtn a{display:flex!important;align-items:center;justify-content:center;width:32px!important;height:32px!important;line-height:32px!important;font-size:15px;color:#222;text-decoration:none;background:#fff;border-radius:4px}
+.fsbtn a{display:flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;line-height:44px!important;font-size:15px;color:var(--text);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.leaflet-control-layers{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+.leaflet-control-layers-expanded{padding:8px 10px!important}
+.leaflet-control-zoom a{background:var(--card)!important;color:var(--text)!important;border-bottom-color:var(--line)!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
 .day .hd{display:flex;align-items:baseline;gap:10px;width:100%;padding:12px 16px;background:#202832;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -94,17 +103,23 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 0 40px}
  box-shadow:0 1px 5px rgba(0,0,0,.45)}
 </style></head><body><div class="wrap">
 <header>
-<a class="back" href="../index.html" id="backlink" style="display:none">← 返回</a>
-<h1 id="h1">行程与地图</h1>
+<a class="back" href="../index.html#吉林" id="backlink">← 返回天涯海角</a>
+<h1 id="h1">长白山秋色 + 哈尔滨收尾</h1>
 <div class="sub" id="subtitle"></div>
 <div class="sub" id="routeline"></div>
 <div class="sub" style="margin-top:9px"><span class="badge" id="ver"></span></div>
+<div class="nav">
+  <a href="#tradeoffSec">取舍</a>
+  <a href="#mapSec">地图</a>
+  <a href="#daysSec">逐日</a>
+  <a href="#hotelsSec">住宿</a>
+</div>
 </header>
 <div id="tradeoffSec" style="display:none"><h2>取舍</h2><div class="card" id="tradeoff"></div></div>
 <h2>住宿分配</h2><div class="grid" id="stats"></div>
-<h2>地图（右上角 ⛶ 可全屏）</h2><div id="map"></div>
+<h2 id="mapSec">地图（右上角 ⛶ 可全屏）</h2><div class="mapwrap"><div id="map"></div><div class="mapload" id="mapLoad">地图加载中</div></div>
 <h2>行程一览</h2><div class="ovw" id="overview"></div>
-<h2>逐日行程</h2><div id="days"></div>
+<h2 id="daysSec">逐日行程</h2><div id="days"></div>
 <div id="hotelsSec" style="display:none"><h2>住宿候选（点图层控件可勾选「推荐酒店」）</h2><div id="hotels"></div></div>
 <footer><div id="verfoot"></div><div style="margin-top:6px">地图数据 © OpenStreetMap contributors</div></footer>
 </div>
@@ -139,9 +154,11 @@ document.title = (ITIN.title || "行程与地图");
 document.getElementById("h1").textContent = ITIN.title || "行程与地图";
 document.getElementById("subtitle").textContent = ITIN.subtitle || "";
 document.getElementById("routeline").textContent = ITIN.route || "";
-if (ITIN.backHref) {
+{
   const bl = document.getElementById("backlink");
-  bl.href = ITIN.backHref; bl.textContent = ITIN.backLabel || "← 返回"; bl.style.display = "";
+  bl.href = ITIN.backHref || "../index.html";
+  bl.textContent = ITIN.backLabel || "← 返回天涯海角";
+  bl.style.display = "";
 }
 if ((ITIN.pros&&ITIN.pros.length) || (ITIN.cons&&ITIN.cons.length)) {
   document.getElementById("tradeoffSec").style.display = "";
@@ -162,6 +179,15 @@ const BASEMAPS={
   "卫星":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles &copy; Esri"})
 };
 BASEMAPS["深色"].addTo(map);
+(function(){
+  const box=document.getElementById("mapLoad");
+  if(!box) return;
+  let done=false;
+  function hide(){ if(done) return; done=true; box.style.display="none"; }
+  BASEMAPS["深色"].on("load", hide);
+  BASEMAPS["深色"].on("tileerror", function(){ box.textContent="底图加载较慢，可稍后刷新"; });
+  setTimeout(hide, 8000);
+})();
 const TRAILS=L.tileLayer("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",{maxZoom:17,attribution:"Routes &copy; waymarkedtrails.org"});
 
 // ---------- 真实步道轨迹（可选数据：data/track.js → window.TRACK）----------
