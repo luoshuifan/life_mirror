@@ -16,33 +16,43 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .modes button.on{background:rgba(92,196,255,.16);border-color:var(--accent);color:var(--text)}
 .modes button[data-mode="guide"].on{background:rgba(143,212,255,.12);border-color:#8fd4ff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
-.chips button{min-height:36px;padding:6px 12px;background:var(--card);color:var(--text)}
+.chips button{min-height:44px;padding:8px 12px;background:var(--card);color:var(--text)}
 .chips button.on{border-color:var(--accent);color:var(--accent)}
 .modes button:focus-visible,.chips button:focus-visible,.pitem:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:stretch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
 .map{height:74vh;min-height:420px;border-radius:14px;border:1px solid var(--line);background:var(--sea);z-index:1}
-.panel{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:420px;height:74vh;overflow:hidden}
+.panel{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:0;max-height:74vh;overflow:hidden}
 .panel .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .panel .hd .t{color:var(--text);font-size:15px;font-weight:600}
 .panel .hd .c{color:var(--dim);font-size:12px}
-.plist{flex:1;overflow:auto;padding:6px}
+.plist{flex:1;overflow:auto;padding:6px;min-height:120px}
+.panel .ft{padding:10px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
 .plist .empty{color:var(--dim);font-size:13px;padding:20px 12px;text-align:center}
 .pitem{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 10px 8px 24px;color:var(--text);font:inherit;cursor:pointer;text-decoration:none}
 .pitem:hover{background:#243140}
+.pitem .txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .pitem .n{font-size:14px;font-weight:600}
+.pitem .m{color:var(--dim);font-size:12px}
 .pitem .go{color:var(--dim);font-size:18px;line-height:1}
+.pitem:hover,.pitem.on{background:#243140}
 .pgroup{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;color:var(--dim);font-size:12px;font-weight:600}
 .pgroup:not(:first-child){margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
 .pgroup .dot,.modes button .dot{margin-right:0;width:8px;height:8px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;border:0}
 .leaflet-container{background:var(--sea);font:inherit}
 .leaflet-control-zoom{border:1px solid var(--line)!important;border-radius:10px;overflow:hidden}
-.leaflet-control-zoom a{background:var(--card)!important;color:var(--text)!important;border-bottom-color:var(--line)!important;width:36px;height:36px;line-height:36px}
+.leaflet-control-zoom a{background:var(--card)!important;color:var(--text)!important;border-bottom-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
+.resetbtn{display:block;margin-top:8px;min-width:44px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 .leaflet-tooltip.ptip{background:rgba(16,20,26,.92);border:1px solid var(--line);color:var(--text);border-radius:8px;box-shadow:none;padding:4px 8px;font-size:12px}
 .leaflet-tooltip.ptip:before{border-top-color:var(--line)}
 .plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;line-height:16px;text-align:center;text-shadow:0 1px 3px rgba(10,18,30,.92),0 0 6px rgba(10,18,30,.8);white-space:nowrap;pointer-events:none}
 .plabel.tiny{font-size:10px}
-.wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.42);font-size:11px;font-weight:500;line-height:16px;text-align:center;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
+.plabel.macau{font-size:9px;line-height:14px}
+.plabel.compact{font-size:9px;line-height:14px}
+.leaflet-interactive:focus{outline:none}
+.leaflet-interactive:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.plabel.onblue{color:#0f2740;text-shadow:0 0 3px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.45)}
+.wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.28);font-size:11px;font-weight:500;line-height:16px;text-align:center;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
 .clabel{background:transparent;border:0;box-shadow:none;color:#e8ecf1;font-size:16px;font-weight:700;line-height:22px;text-align:center;letter-spacing:2px;text-shadow:0 0 4px #0e1218,0 0 8px #0e1218;white-space:nowrap;pointer-events:none}
 @media (max-width:860px){
   .wrap{padding:12px}
@@ -67,6 +77,7 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
     <div class="hd" id="listHead"><span class="t">全部省份</span><span class="c">3 条</span></div>
     <div class="chips" id="chips"></div>
     <div class="plist" id="plist"></div>
+    <div class="ft" id="listFoot">点省份筛选，点条目进入对应页面</div>
   </aside>
 </div>
 
@@ -85,7 +96,11 @@ const COLOR = {visit:"#5cc4ff", guide:"#8fd4ff", idle:"#2b3644", line:"#46566a",
 const CHINA_CENTER = [35.8, 104.2];
 const PROVINCE_LABEL_ZOOM = 3;
 const LABEL_MIN_ZOOM = {"澳门":6,"香港":5,"北京":5,"天津":5,"上海":5,"重庆":5,"宁夏":5,"海南":5};
+const MOBILE_HIDE_AT_Z3 = ["北京","天津","上海","重庆","宁夏","海南","香港","澳门","江苏","浙江","安徽","福建","江西"];
 const WORLD_LABEL_MAX_ZOOM = 5;
+const WORLD_FAR = {Russia:1, Mongolia:1, India:1, Japan:1};
+const WORLD_NEAR = {Mongolia:1, Russia:1, "North Korea":1, "South Korea":1, Japan:1, Vietnam:1, Laos:1, Myanmar:1, India:1, Bhutan:1, Nepal:1, Pakistan:1, Afghanistan:1, Tajikistan:1, Kyrgyzstan:1, Kazakhstan:1, Philippines:1};
+const PROVINCE_RANK = ["新疆","西藏","内蒙古","青海","四川","黑龙江","甘肃","云南","广西","湖南","湖北","河南","陕西","吉林","河北","山西","江西","安徽","辽宁","广东","贵州","福建","山东","江苏","浙江","台湾","宁夏","重庆","海南","北京","天津","上海","香港","澳门"];
 const active = {visit: true, guide: true};
 let province = "";
 let map;
@@ -152,11 +167,12 @@ function styleFeature(feature){
   const key = shortName(name);
   const tone = provinceTone(key);
   const selected = province && key === province;
+  const dimmed = province && key !== province;
   return {
-    color: selected ? COLOR.on : COLOR.line,
-    weight: selected ? 2 : 1,
+    color: selected ? "#ffffff" : COLOR.line,
+    weight: selected ? 3 : 1,
     fillColor: COLOR[tone],
-    fillOpacity: fillOpacity(tone)
+    fillOpacity: dimmed ? Math.min(0.42, fillOpacity(tone)) : fillOpacity(tone)
   };
 }
 
@@ -166,16 +182,18 @@ function renderChips(){
   document.getElementById("chips").innerHTML = html.join("");
   document.querySelectorAll("#chips button").forEach(function(btn){
     btn.addEventListener("click", function(){
-      province = btn.getAttribute("data-province") || "";
-      refresh();
+      const next = btn.getAttribute("data-province") || "";
+      if (!next) resetChina();
+      else selectProvince(next, false);
     });
   });
 }
 
 function itemHtml(item){
-  const inner = '<span class="n">' + item.title + '</span><span class="go" aria-hidden="true">›</span>';
-  if (!item.href) return '<div class="pitem">' + inner + '</div>';
-  return '<a class="pitem" href="' + item.href + '">' + inner + '</a>';
+  const inner = '<span class="txt"><span class="n">' + item.title + '</span><span class="m">' + (item.province || "") + '</span></span><span class="go" aria-hidden="true">›</span>';
+  const attrs = ' data-provinces="' + (item.province || "") + '"';
+  if (!item.href) return '<div class="pitem"' + attrs + '>' + inner + '</div>';
+  return '<a class="pitem" href="' + item.href + '"' + attrs + '>' + inner + '</a>';
 }
 
 function emptyText(){
@@ -193,6 +211,7 @@ function renderList(){
   document.getElementById("listHead").innerHTML = '<span class="t">' + title + '</span><span class="c">' + total + " 条</span>";
   if (!total){
     document.getElementById("plist").innerHTML = '<div class="empty">' + emptyText() + '</div>';
+    document.getElementById("listFoot").textContent = emptyText();
     return;
   }
   const html = [];
@@ -205,6 +224,41 @@ function renderList(){
     groups.guide.forEach(function(item){ html.push(itemHtml(item)); });
   }
   document.getElementById("plist").innerHTML = html.join("");
+  bindListHover();
+  const foot = [];
+  if (active.visit) foot.push("已攻略");
+  if (active.guide) foot.push("攻略中");
+  document.getElementById("listFoot").textContent = (province ? province : "全部省份") + " · " + (foot.length ? foot.join(" + ") : "未选分类") + " · 点条目进入页面";
+}
+
+function highlightList(key){
+  document.querySelectorAll("#plist .pitem").forEach(function(el){
+    const keys = (el.getAttribute("data-provinces") || "").split("、").filter(Boolean);
+    el.classList.toggle("on", !!(key && keys.indexOf(key) >= 0));
+  });
+}
+
+function highlightProvinces(keys){
+  if (!layer) return;
+  layer.eachLayer(function(lyr){
+    const key = shortName(lyr.feature && lyr.feature.properties && lyr.feature.properties.name);
+    if (keys && keys.indexOf(key) >= 0) lyr.setStyle({weight:3, color:"#ffffff"});
+    else lyr.setStyle(styleFeature(lyr.feature));
+  });
+}
+
+function bindListHover(){
+  document.querySelectorAll("#plist .pitem").forEach(function(el){
+    el.addEventListener("mouseenter", function(){
+      const keys = (el.getAttribute("data-provinces") || "").split("、").filter(Boolean);
+      highlightProvinces(keys);
+      el.classList.add("on");
+    });
+    el.addEventListener("mouseleave", function(){
+      highlightProvinces(null);
+      el.classList.remove("on");
+    });
+  });
 }
 
 function refresh(){
@@ -226,14 +280,15 @@ function addLabel(feature, m){
   if (!pt) return;
   const key = shortName(props.name);
   const tiny = key.length >= 3 || ["北京","天津","上海","重庆","香港","澳门","宁夏","海南"].indexOf(key) >= 0;
+  const macau = key === "澳门";
   const mk = L.marker([pt[1], pt[0]], {
     interactive: false,
     keyboard: false,
     icon: L.divIcon({
-      className: "plabel" + (tiny ? " tiny" : ""),
+      className: "plabel" + (tiny ? " tiny" : "") + (macau ? " macau" : ""),
       html: key,
-      iconSize: [56, 16],
-      iconAnchor: [28, 8]
+      iconSize: macau ? [28, 14] : [56, 16],
+      iconAnchor: macau ? [14, 7] : [28, 8]
     })
   });
   provinceMarkers.push({key:key, mk:mk});
@@ -322,35 +377,112 @@ function addWorldLabel(feature, m){
       iconAnchor: [48, 8]
     })
   });
-  worldMarkers.push(mk);
-  if (m.getZoom() <= WORLD_LABEL_MAX_ZOOM) mk.addTo(m);
+  worldMarkers.push({name:name, mk:mk});
 }
 
 function labelMinZoom(key){
   return LABEL_MIN_ZOOM[key] || PROVINCE_LABEL_ZOOM;
 }
 
+function provincePriority(key){
+  const tone = provinceTone(key);
+  let score = 0;
+  if (province && key === province) score += 300;
+  if (tone === "visit" || tone === "guide") score += 120;
+  const rank = PROVINCE_RANK.indexOf(key);
+  score += rank < 0 ? 0 : (PROVINCE_RANK.length - rank);
+  return score;
+}
+
+function rectsOverlap(a, b){
+  return !(a.right + 2 < b.left || b.right + 2 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
+}
+
+function labelRect(item){
+  const el = item.mk.getElement && item.mk.getElement();
+  if (!el) return null;
+  const box = el.getBoundingClientRect();
+  const compact = el.classList.contains("compact") || el.classList.contains("tiny") || el.classList.contains("macau");
+  const tw = Math.max(16, item.key.length * (compact ? 10 : 12) + 4);
+  const cx = box.left + box.width / 2;
+  return {left:cx - tw / 2, right:cx + tw / 2, top:box.top, bottom:box.bottom};
+}
+
+function setLabelNudge(item, dx, dy, compact){
+  const el = item.mk.getElement && item.mk.getElement();
+  if (!el) return;
+  el.setAttribute("data-dx", String(dx));
+  el.setAttribute("data-dy", String(dy));
+  el.style.marginLeft = dx + "px";
+  el.style.marginTop = dy + "px";
+  el.classList.toggle("compact", !!compact);
+}
+
+function resolveLabelCollisions(){
+  const visible = [];
+  provinceMarkers.forEach(function(item){
+    if (!map.hasLayer(item.mk)) return;
+    setLabelNudge(item, 0, 0, false);
+    visible.push({item:item, score:provincePriority(item.key)});
+  });
+  visible.sort(function(a, b){ return b.score - a.score; });
+  const kept = [];
+  const nudges = [[0,0],[0,-11],[0,11],[12,0],[-12,0],[10,-10],[-10,10]];
+  visible.forEach(function(entry){
+    let placed = false;
+    for (let c = 0; c < 2 && !placed; c++){
+      for (let i = 0; i < nudges.length && !placed; i++){
+        setLabelNudge(entry.item, nudges[i][0], nudges[i][1], c === 1);
+        const rect = labelRect(entry.item);
+        const hit = rect && kept.some(function(prev){ return rectsOverlap(rect, prev.rect); });
+        if (!hit && rect){
+          kept.push({rect:rect});
+          placed = true;
+        }
+      }
+    }
+    if (!placed) map.removeLayer(entry.item.mk);
+  });
+}
+
+function worldLabelAllowed(name, zoom){
+  if (zoom > WORLD_LABEL_MAX_ZOOM) return false;
+  if (zoom <= 2) return !!WORLD_FAR[name];
+  return !!WORLD_NEAR[name];
+}
+
+function paintLabel(key, mk){
+  const el = mk.getElement && mk.getElement();
+  if (!el) return;
+  const tone = provinceTone(key);
+  el.classList.toggle("onblue", tone === "visit" || tone === "guide");
+}
+
 function updateLabelVisibility(){
   if (!map) return;
   const zoom = map.getZoom();
+  const mobile = map.getSize().x < 520;
   const showProvinces = zoom >= PROVINCE_LABEL_ZOOM;
   provinceMarkers.forEach(function(item){
     const mk = item.mk;
-    const show = zoom >= labelMinZoom(item.key);
+    let show = zoom >= labelMinZoom(item.key);
+    if (show && mobile && zoom <= 3 && MOBILE_HIDE_AT_Z3.indexOf(item.key) >= 0 && provinceTone(item.key) === "idle") show = false;
     if (show){
       if (!map.hasLayer(mk)) mk.addTo(map);
     }else if (map.hasLayer(mk)){
       map.removeLayer(mk);
     }
+    paintLabel(item.key, mk);
   });
-  worldMarkers.forEach(function(mk){
-    const show = zoom <= WORLD_LABEL_MAX_ZOOM;
+  worldMarkers.forEach(function(item){
+    const show = worldLabelAllowed(item.name, zoom);
     if (show){
-      if (!map.hasLayer(mk)) mk.addTo(map);
-    }else if (map.hasLayer(mk)){
-      map.removeLayer(mk);
+      if (!map.hasLayer(item.mk)) item.mk.addTo(map);
+    }else if (map.hasLayer(item.mk)){
+      map.removeLayer(item.mk);
     }
   });
+  resolveLabelCollisions();
   if (!chinaMarker){
     chinaMarker = L.marker(CHINA_CENTER, {
       interactive: false,
@@ -388,11 +520,30 @@ function makeMap(){
       const key = shortName(feature.properties.name);
       lyr.bindTooltip(key, {sticky:true, direction:"top", className:"ptip", opacity:1});
       lyr.on("click", function(){
-        province = key;
-        refresh();
+        selectProvince(key, true);
       });
-      lyr.on("mouseover", function(){ lyr.setStyle({weight:2, color:COLOR.on}); });
-      lyr.on("mouseout", function(){ layer.resetStyle(lyr); lyr.setStyle(styleFeature(feature)); });
+      lyr.on("mouseover", function(){
+        lyr.setStyle({weight:2, color:COLOR.on});
+        highlightList(key);
+      });
+      lyr.on("mouseout", function(){
+        layer.resetStyle(lyr);
+        lyr.setStyle(styleFeature(feature));
+        highlightList(null);
+      });
+      lyr.on("add", function(){
+        const path = lyr.getElement && lyr.getElement();
+        if (!path) return;
+        path.setAttribute("tabindex", "0");
+        path.setAttribute("role", "button");
+        path.setAttribute("aria-label", key);
+        path.addEventListener("keydown", function(ev){
+          if (ev.key === "Enter" || ev.key === " "){
+            ev.preventDefault();
+            selectProvince(key, true);
+          }
+        });
+      });
       addLabel(feature, m);
     }
   }).addTo(m);
@@ -408,8 +559,30 @@ function makeMap(){
     interactive: false
   }).addTo(m);
   m.setView(CHINA_CENTER, 4);
-  m.on("zoomend", updateLabelVisibility);
+  m.on("zoomend moveend", updateLabelVisibility);
+  const ResetCtrl = L.Control.extend({
+    options: {position: "topleft"},
+    onAdd: function(){
+      const btn = L.DomUtil.create("button", "resetbtn");
+      btn.type = "button";
+      btn.title = "回到全国";
+      btn.innerHTML = "全国";
+      L.DomEvent.disableClickPropagation(btn);
+      L.DomEvent.on(btn, "click", function(){ resetChina(); });
+      return btn;
+    }
+  });
+  m.addControl(new ResetCtrl());
   return m;
+}
+
+function findProvinceLayer(key){
+  let found = null;
+  if (!layer) return null;
+  layer.eachLayer(function(lyr){
+    if (shortName(lyr.feature && lyr.feature.properties && lyr.feature.properties.name) === key) found = lyr;
+  });
+  return found;
 }
 
 function fitChina(){
@@ -418,6 +591,37 @@ function fitChina(){
   const zoom = map.getSize().x < 520 ? 3 : 4;
   map.setView(CHINA_CENTER, zoom, {animate:false});
   fitting = false;
+}
+
+function focusProvince(key){
+  const lyr = findProvinceLayer(key);
+  if (!map || !lyr) return;
+  userMoved = true;
+  fitting = true;
+  const maxZoom = (key === "香港" || key === "澳门") ? 8 : 6;
+  map.fitBounds(lyr.getBounds(), {padding:[28, 28], maxZoom:maxZoom, animate:true});
+  fitting = false;
+}
+
+function resetChina(){
+  province = "";
+  userMoved = false;
+  fitChina();
+  refresh();
+}
+
+function selectProvince(key, fromMap){
+  if (province === key){
+    resetChina();
+    return;
+  }
+  province = key;
+  focusProvince(key);
+  refresh();
+  if (fromMap && window.innerWidth <= 860){
+    const panel = document.querySelector(".panel");
+    if (panel) panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
 }
 
 function syncMap(){

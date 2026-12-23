@@ -4,7 +4,7 @@
 <title>行程与地图</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#12161c;--card:#1b212b;--line:#2a323e;--text:#e8ecf1;--dim:#9aa5b1;--accent:#6ea8fe}
+:root{--bg:#10141a;--card:#1a212b;--line:#2c3644;--text:#e8ecf1;--dim:#9aa5b1;--accent:#5cc4ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
 .wrap{max-width:900px;margin:0 auto;padding:16px}
@@ -156,11 +156,12 @@ document.getElementById("stats").innerHTML = (ITIN.stay||[]).map(function(s){
 // ---------- 地图底图 ----------
 const map = L.map("map").setView(ITIN.mapCenter || [35,105], ITIN.mapZoom || 5);
 const BASEMAPS={
+  "深色":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:16,attribution:"Tiles &copy; Esri"}),
   "街道":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles &copy; Esri"}),
   "地形":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles &copy; Esri"}),
   "卫星":L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles &copy; Esri"})
 };
-BASEMAPS["地形"].addTo(map);
+BASEMAPS["深色"].addTo(map);
 const TRAILS=L.tileLayer("https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png",{maxZoom:17,attribution:"Routes &copy; waymarkedtrails.org"});
 
 // ---------- 真实步道轨迹（可选数据：data/track.js → window.TRACK）----------
