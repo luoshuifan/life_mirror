@@ -56,25 +56,28 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .leaflet-control-zoom{border:1px solid var(--line)!important;border-radius:10px;overflow:hidden}
 .leaflet-control-zoom a{background:var(--card)!important;color:var(--text)!important;border-bottom-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
 .resetbtn{display:block;margin-top:8px;min-width:44px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
-.leaflet-tooltip.ptip{background:rgba(16,20,26,.92);border:1px solid var(--line);color:var(--text);border-radius:8px;box-shadow:none;padding:4px 8px;font-size:12px}
-.leaflet-tooltip.ptip:before{border-top-color:var(--line)}
 .plabel{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;line-height:16px;text-align:center;text-shadow:0 1px 3px rgba(10,18,30,.92),0 0 6px rgba(10,18,30,.8);white-space:nowrap;pointer-events:none}
 .plabel.tiny{font-size:10px}
 .plabel.macau{font-size:9px;line-height:14px}
 .plabel.compact{font-size:9px;line-height:14px}
 .leaflet-interactive:focus{outline:none}
 .leaflet-interactive:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.leaflet-interactive.nohit{cursor:default}
 .plabel.onblue{color:#0f2740;text-shadow:0 0 3px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.45)}
 .wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.28);font-size:11px;font-weight:500;line-height:16px;text-align:center;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
 .clabel{background:transparent;border:0;box-shadow:none;color:#e8ecf1;font-size:16px;font-weight:700;line-height:22px;text-align:center;letter-spacing:2px;text-shadow:0 0 4px #0e1218,0 0 8px #0e1218;white-space:nowrap;pointer-events:none}
-.leaflet-interactive{transition:fill-opacity .35s ease,fill .35s ease,stroke .35s ease,stroke-width .35s ease}
+.leaflet-interactive{transition:fill-opacity .28s ease,fill .28s ease,stroke .25s ease,stroke-width .25s ease}
 .dmark{background:transparent;border:0}
-.dmark .pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--guide)}
-.dmark.visit .pin{background:var(--visit)}
-.dlabel{background:rgba(16,20,26,.9);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:none}
-.clabel2,.dlabel2{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;line-height:16px;text-align:center;text-shadow:0 1px 3px rgba(10,18,30,.92),0 0 6px rgba(10,18,30,.8);white-space:nowrap;pointer-events:none}
-.dlabel2{font-size:10px}
+.dpill{display:inline-flex;align-items:center;gap:6px;transform:translate(-50%,-50%);padding:5px 10px 5px 8px;border-radius:999px;background:rgba(14,20,28,.92);border:1px solid rgba(143,212,255,.65);color:var(--text);font-size:12px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.38);transition:transform .18s ease,border-color .18s ease,background .18s ease;cursor:pointer}
+.dpill:hover{transform:translate(-50%,calc(-50% - 1px));border-color:#d7f1ff;background:rgba(20,30,42,.98)}
+.dpill .pdot{width:7px;height:7px;border-radius:50%;background:var(--guide);flex:none}
+.dmark.visit .dpill .pdot{background:var(--visit)}
+.dpill .pk{color:var(--dim);font-weight:500;font-size:11px}
+.dpill .pgo{color:var(--accent);font-size:14px;line-height:1;margin-left:1px}
+.clabel2,.dlabel2{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;line-height:16px;text-align:center;text-shadow:0 1px 3px rgba(10,18,30,.92),0 0 6px rgba(10,18,30,.8);white-space:nowrap;pointer-events:none;transition:opacity .25s ease}
+.dlabel2{font-size:11px;color:rgba(215,222,232,.78);font-weight:500}
 .clabel2.onblue,.dlabel2.onblue{color:#0f2740;text-shadow:0 0 3px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.45)}
+.clabel2.watermark{color:rgba(215,222,232,.26);font-weight:500;text-shadow:0 1px 2px rgba(10,18,30,.65)}
 .geohint{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(16,20,26,.88);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:4px 8px;font-size:12px;display:none}
 @media (max-width:860px){
   .wrap{padding:12px}
@@ -115,7 +118,7 @@ const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
 const GEO = window.CHINA_GEO || {type:"FeatureCollection", features:[]};
 const WORLD = window.WORLD_GEO || {type:"FeatureCollection", features:[]};
-const COLOR = {visit:"#5cc4ff", guide:"#8fd4ff", idle:"#2b3644", line:"#46566a", on:"#d7f1ff", world:"#10151c", worldLine:"#2a3340"};
+const COLOR = {visit:"#5cc4ff", guide:"#8fd4ff", idle:"#2b3644", cityIdle:"#222c38", distIdle:"#1d2632", line:"#46566a", on:"#d7f1ff", world:"#10151c", worldLine:"#2a3340"};
 const CHINA_CENTER = [35.8, 104.2];
 const PROVINCE_LABEL_ZOOM = 3;
 const LABEL_MIN_ZOOM = {"澳门":6,"香港":5,"北京":5,"天津":5,"上海":5,"重庆":5,"宁夏":5,"海南":5};
@@ -129,6 +132,7 @@ const GEO_VER = "20261223e";
 let province = "";
 let city = "";
 let district = "";
+let activeDistrictCity = "";
 let map;
 let layer;
 let cityLayer = null;
@@ -348,11 +352,10 @@ function styleFeature(feature){
   const selected = province && key === province;
   const dimmed = province && key !== province;
   let opacity = dimmed ? Math.min(0.42, fillOpacity(tone)) : fillOpacity(tone);
-  if (tone !== "idle") opacity = opacity * (1 - 0.58 * detailAmount());
-  if (selected) opacity = opacity * (1 - 0.82 * cityAmount());
+  if (selected) opacity = opacity * (1 - cityAmount());
   return {
     color: selected ? "#ffffff" : COLOR.line,
-    weight: selected ? 3 : 1,
+    weight: selected ? 2.5 : 1,
     fillColor: COLOR[tone],
     fillOpacity: opacity
   };
@@ -361,15 +364,18 @@ function styleFeature(feature){
 function styleCityFeature(feature){
   const key = shortAdmin(feature.properties && feature.properties.name);
   const tone = cityTone(key, cityLayerIsDistrict);
+  const isHost = !cityLayerIsDistrict && districtAmount() > 0 && key === activeDistrictCity;
   const selected = cityLayerIsDistrict ? (district && key === district) : (city && key === city);
-  const dimmed = cityLayerIsDistrict ? (district && key !== district) : (city && key !== city);
-  let opacity = dimmed ? Math.min(0.38, fillOpacity(tone)) : fillOpacity(tone);
-  opacity = opacity * cityAmount();
-  if (!cityLayerIsDistrict && city && key === city) opacity = opacity * (1 - 0.78 * districtAmount());
+  let opacity = (tone === "idle" ? 0.94 : fillOpacity(tone)) * cityAmount();
+  if (isHost) opacity = opacity * (1 - districtAmount());
+  const border = isHost
+    ? "rgba(255,255,255,.78)"
+    : (selected ? "#ffffff" : (tone !== "idle" ? "#9cdbff" : "#445467"));
+  const weight = isHost ? 1.8 : (selected ? 2 : (tone !== "idle" ? 1.3 : 0.9));
   return {
-    color: selected ? "#ffffff" : "#5b6b7d",
-    weight: selected ? 2 : 1,
-    fillColor: COLOR[tone],
+    color: border,
+    weight: weight,
+    fillColor: tone === "idle" ? COLOR.cityIdle : COLOR[tone],
     fillOpacity: opacity
   };
 }
@@ -378,32 +384,63 @@ function styleDistrictFeature(feature){
   const key = shortAdmin(feature.properties && feature.properties.name);
   const tone = districtTone(key);
   const selected = district && key === district;
-  const dimmed = district && key !== district;
-  let opacity = dimmed ? Math.min(0.38, fillOpacity(tone)) : fillOpacity(tone);
-  opacity = opacity * districtAmount();
+  const baseOpacity = tone === "idle" ? 0.96 : (tone === "visit" ? 0.92 : 0.72);
   return {
-    color: selected ? "#ffffff" : "#6a7a8c",
-    weight: selected ? 2 : 0.8,
-    fillColor: COLOR[tone],
-    fillOpacity: opacity
+    color: selected ? "#ffffff" : (tone !== "idle" ? "#c4ebff" : "#435366"),
+    weight: selected ? 2 : (tone !== "idle" ? 1.5 : 0.85),
+    fillColor: tone === "idle" ? COLOR.distIdle : COLOR[tone],
+    fillOpacity: baseOpacity * districtAmount()
   };
+}
+
+function itemsForDistrict(districtKey){
+  const res = [];
+  if (active.visit){
+    shownTrips().forEach(function(t){
+      if ((t.district || "") === districtKey) res.push({title:t.short || t.title, href:t.href});
+    });
+  }
+  if (active.guide){
+    GUIDES.forEach(function(g){
+      if ((g.district || "") === districtKey) res.push({title:g.short || g.title, href:g.href});
+    });
+  }
+  return res;
 }
 
 function detailItems(){
   const items = [];
+  const inDistrict = districtAmount() >= 0.35;
+  const inCity = cityAmount() >= 0.35;
+  function allow(item){
+    if (cityLayerIsDistrict) return inCity;
+    if (inDistrict){
+      if (activeDistrictCity && item.city) return item.city === activeDistrictCity;
+      return true;
+    }
+    if (inCity){
+      if (!item.city) return true;
+      const feat = cityFeatureByKey(item.city);
+      const children = feat && feat.properties && feat.properties.childrenNum;
+      return !children;
+    }
+    return false;
+  }
   if (active.visit){
     shownTrips().forEach(function(t){
       if (t.lat == null || t.lon == null) return;
       const ps = t.provinces || [];
       if (province && ps.indexOf(province) < 0) return;
-      items.push({title:t.short || t.title, href:t.href, lat:t.lat, lon:t.lon, tone:"visit", province:ps.join("、")});
+      const item = {title:t.short || t.title, kind:t.kind || "", href:t.href, lat:t.lat, lon:t.lon, tone:"visit", province:ps.join("、"), city:t.city || "", district:t.district || ""};
+      if (allow(item)) items.push(item);
     });
   }
   if (active.guide){
     GUIDES.forEach(function(g){
       if (g.lat == null || g.lon == null) return;
       if (province && g.province !== province) return;
-      items.push({title:g.short || g.title, href:g.href, lat:g.lat, lon:g.lon, tone:"guide", province:g.province || ""});
+      const item = {title:g.short || g.title, kind:g.kind || "", href:g.href, lat:g.lat, lon:g.lon, tone:"guide", province:g.province || "", city:g.city || "", district:g.district || ""};
+      if (allow(item)) items.push(item);
     });
   }
   return items;
@@ -416,17 +453,35 @@ function clearDetailMarkers(){
   detailMarkers = [];
 }
 
+function pillLatLng(item){
+  const group = districtAmount() >= 0.35 ? districtLayer : (cityLayerIsDistrict ? cityLayer : null);
+  if (group && item.district){
+    const lyr = findAdminLayer(group, item.district);
+    const props = lyr && lyr.feature && lyr.feature.properties;
+    const pt = props && (props.centroid || props.center);
+    if (pt) return [pt[1], pt[0]];
+  }
+  return [item.lat, item.lon];
+}
+
+function pillDistrictSet(){
+  const set = {};
+  detailMarkers.forEach(function(mk){
+    if (mk._district) set[mk._district] = true;
+  });
+  return set;
+}
+
 function updateDetailLayer(){
   if (!map) return;
   if (layer) layer.setStyle(styleFeature);
   if (cityLayer) cityLayer.setStyle(styleCityFeature);
   if (districtLayer) districtLayer.setStyle(styleDistrictFeature);
-  const show = map.getZoom() >= DETAIL_ZOOM;
-  if (!show){
+  const items = detailItems();
+  if (!items.length){
     clearDetailMarkers();
     return;
   }
-  const items = detailItems();
   const keep = {};
   items.forEach(function(item){ keep[item.href] = item; });
   detailMarkers = detailMarkers.filter(function(mk){
@@ -438,17 +493,19 @@ function updateDetailLayer(){
   detailMarkers.forEach(function(mk){ have[mk._href] = true; });
   items.forEach(function(item){
     if (have[item.href]) return;
-    const mk = L.marker([item.lat, item.lon], {
+    const kindHtml = item.kind ? '<span class="pk">· ' + item.kind + '</span>' : "";
+    const mk = L.marker(pillLatLng(item), {
       keyboard: true,
+      zIndexOffset: 400,
       icon: L.divIcon({
         className: "dmark" + (item.tone === "visit" ? " visit" : ""),
-        html: '<div class="pin"></div>',
-        iconSize: [14, 14],
-        iconAnchor: [7, 7]
+        html: '<div class="dpill"><i class="pdot"></i><span>' + item.title + '</span>' + kindHtml + '<span class="pgo" aria-hidden="true">›</span></div>',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       })
     });
     mk._href = item.href;
-    mk.bindTooltip(item.title, {permanent:true, direction:"top", className:"dlabel", offset:[0, -8], opacity:1});
+    mk._district = item.district || "";
     mk.on("click", function(){
       if (item.href) location.href = item.href;
     });
@@ -460,15 +517,16 @@ function updateDetailLayer(){
 function renderCrumbs(){
   const el = document.getElementById("crumbs");
   if (!el) return;
+  const shownCity = city || (districtAmount() > 0 ? activeDistrictCity : "");
   const html = [];
   html.push('<button type="button" data-crumb="china">全国</button>');
   if (province){
     html.push('<span class="sep">/</span>');
-    html.push('<button type="button" data-crumb="province"' + (!city && !district ? ' class="here"' : "") + '>' + province + '</button>');
+    html.push('<button type="button" data-crumb="province"' + (!shownCity && !district ? ' class="here"' : "") + '>' + province + '</button>');
   }
-  if (city){
+  if (shownCity){
     html.push('<span class="sep">/</span>');
-    html.push('<button type="button" data-crumb="city"' + (!district ? ' class="here"' : "") + '>' + city + '</button>');
+    html.push('<button type="button" data-crumb="city"' + (!district ? ' class="here"' : "") + '>' + shownCity + '</button>');
   }
   if (district){
     html.push('<span class="sep">/</span>');
@@ -480,7 +538,7 @@ function renderCrumbs(){
       const kind = btn.getAttribute("data-crumb");
       if (kind === "china") resetChina();
       else if (kind === "province") selectProvince(province, false, true);
-      else if (kind === "city") selectCity(city, false, true);
+      else if (kind === "city") selectCity(shownCity, false, true);
     });
   });
 }
@@ -847,15 +905,21 @@ function addAdminLabel(feature, bucket, className){
   bucket.push({key:key, mk:mk, tone: className.indexOf("dlabel2") >= 0 ? districtTone(key) : cityTone(key, cityLayerIsDistrict)});
 }
 
-function paintAdminLabels(list, show){
+function paintAdminLabels(list, show, opts){
+  const hideKeys = (opts && opts.hideKeys) || {};
+  const watermark = !!(opts && opts.watermark);
   list.forEach(function(item){
-    if (show){
+    const visible = show && !hideKeys[item.key];
+    if (visible){
       if (!map.hasLayer(item.mk)) item.mk.addTo(map);
     }else if (map.hasLayer(item.mk)){
       map.removeLayer(item.mk);
     }
     const el = item.mk.getElement && item.mk.getElement();
-    if (el) el.classList.toggle("onblue", item.tone === "visit" || item.tone === "guide");
+    if (el){
+      el.classList.toggle("watermark", watermark);
+      el.classList.toggle("onblue", !watermark && (item.tone === "visit" || item.tone === "guide"));
+    }
   });
 }
 
@@ -910,13 +974,31 @@ function bindAdminLayer(group, kind){
   group.eachLayer(function(lyr){
     const feature = lyr.feature || {};
     const key = shortAdmin(feature.properties && feature.properties.name);
-    lyr.bindTooltip(key, {sticky:true, direction:"top", className:"ptip", opacity:1});
-    lyr.on("click", function(){
-      if (kind === "district" || cityLayerIsDistrict) selectDistrict(key, true);
-      else selectCity(key, true);
-    });
+    function isActive(){
+      return (kind === "district" || cityLayerIsDistrict)
+        ? districtTone(key) !== "idle"
+        : cityTone(key, false) !== "idle";
+    }
+    function handleActivate(){
+      if (!isActive()) return;
+      if (kind === "district" || cityLayerIsDistrict){
+        const items = itemsForDistrict(key);
+        if (items.length === 1 && items[0].href){
+          location.href = items[0].href;
+          return;
+        }
+        selectDistrict(key, true);
+      }else{
+        selectCity(key, true);
+      }
+    }
+    lyr.on("click", handleActivate);
     lyr.on("mouseover", function(){
-      lyr.setStyle({weight:2, color:COLOR.on});
+      if (isActive()){
+        lyr.setStyle({weight: 2, color: "#ffffff"});
+      }else{
+        lyr.setStyle({weight: 1.1, color: "#6c7f94"});
+      }
     });
     lyr.on("mouseout", function(){
       lyr.setStyle(kind === "district" ? styleDistrictFeature(feature) : styleCityFeature(feature));
@@ -924,14 +1006,16 @@ function bindAdminLayer(group, kind){
     lyr.on("add", function(){
       const path = lyr.getElement && lyr.getElement();
       if (!path) return;
+      const activeHit = isActive();
+      path.classList.toggle("nohit", !activeHit);
+      if (!activeHit) return;
       path.setAttribute("tabindex", "0");
       path.setAttribute("role", "button");
       path.setAttribute("aria-label", key);
       path.addEventListener("keydown", function(ev){
         if (ev.key === "Enter" || ev.key === " "){
           ev.preventDefault();
-          if (kind === "district" || cityLayerIsDistrict) selectDistrict(key, true);
-          else selectCity(key, true);
+          handleActivate();
         }
       });
     });
@@ -984,15 +1068,21 @@ function syncAdminLayers(){
   if (!map) return;
   const showCity = !!(province && cityAmount() > 0);
   if (!showCity){
+    const hadHost = !!activeDistrictCity;
+    activeDistrictCity = "";
     hideCityLayer();
     hideDistrictLayer();
     setGeoHint(false);
+    updateDetailLayer();
+    if (hadHost) renderCrumbs();
     return;
   }
   const adcode = provinceAdcode(province);
   if (!adcode){
+    activeDistrictCity = "";
     hideCityLayer();
     hideDistrictLayer();
+    updateDetailLayer();
     return;
   }
   const ready = window.CITY_GEO && window.CITY_GEO[adcode];
@@ -1007,7 +1097,12 @@ function syncAdminLayers(){
     if (!map.hasLayer(cityLayer)) cityLayer.addTo(map);
     cityLayer.setStyle(styleCityFeature);
     cityLayer.bringToFront();
-    paintAdminLabels(cityMarkers, cityAmount() > 0.35 && districtAmount() < 0.55);
+    if (cityLayerIsDistrict){
+      activeDistrictCity = "";
+      updateDetailLayer();
+      paintAdminLabels(cityMarkers, cityAmount() >= 0.35, {hideKeys: pillDistrictSet()});
+      return;
+    }
     syncDistrictLayer(adcode);
   }).catch(function(){
     setGeoHint(false);
@@ -1017,8 +1112,13 @@ function syncAdminLayers(){
 function syncDistrictLayer(provinceCode){
   if (provinceAdcode(province) !== provinceCode) return;
   if (cityLayerIsDistrict || districtAmount() <= 0){
+    const hadHost = !!activeDistrictCity;
+    activeDistrictCity = "";
     hideDistrictLayer();
-    paintAdminLabels(cityMarkers, cityAmount() > 0.35);
+    if (cityLayer) cityLayer.setStyle(styleCityFeature);
+    updateDetailLayer();
+    paintAdminLabels(cityMarkers, cityAmount() >= 0.35, {hideKeys: pillDistrictSet(), watermark: false});
+    if (hadHost) renderCrumbs();
     return;
   }
   const focusCity = city || cityAtCenter();
@@ -1026,10 +1126,19 @@ function syncDistrictLayer(provinceCode){
   const adcode = feature && feature.properties && feature.properties.adcode;
   const children = feature && feature.properties && feature.properties.childrenNum;
   if (!focusCity || !adcode || !children){
+    const hadHost = !!activeDistrictCity;
+    activeDistrictCity = "";
     hideDistrictLayer();
-    paintAdminLabels(cityMarkers, cityAmount() > 0.35);
+    if (cityLayer) cityLayer.setStyle(styleCityFeature);
+    updateDetailLayer();
+    paintAdminLabels(cityMarkers, cityAmount() >= 0.35, {hideKeys: pillDistrictSet(), watermark: false});
+    if (hadHost) renderCrumbs();
     return;
   }
+  const hostChanged = activeDistrictCity !== focusCity;
+  activeDistrictCity = focusCity;
+  if (cityLayer) cityLayer.setStyle(styleCityFeature);
+  if (hostChanged) renderCrumbs();
   const ready = window.DISTRICT_GEO && window.DISTRICT_GEO[String(adcode)];
   if (!ready) setGeoHint(true);
   ensureDistrictGeo(String(adcode)).then(function(geo){
@@ -1043,12 +1152,19 @@ function syncDistrictLayer(provinceCode){
     }
     if (!map.hasLayer(districtLayer)) districtLayer.addTo(map);
     districtLayer.setStyle(styleDistrictFeature);
+    if (cityLayer){
+      cityLayer.setStyle(styleCityFeature);
+      cityLayer.bringToFront();
+    }
     districtLayer.bringToFront();
-    paintAdminLabels(districtMarkers, districtAmount() > 0.35);
-    paintAdminLabels(cityMarkers, false);
-    if (cityLayer) cityLayer.bringToFront();
-    districtLayer.bringToFront();
+    updateDetailLayer();
+    const showDist = districtAmount() >= 0.35;
+    paintAdminLabels(districtMarkers, showDist, {hideKeys: pillDistrictSet()});
+    const hostHide = {};
+    hostHide[focusCity] = true;
+    paintAdminLabels(cityMarkers, cityAmount() >= 0.35, {hideKeys: showDist ? hostHide : {}, watermark: showDist});
   }).catch(function(){
+    activeDistrictCity = "";
     hideDistrictLayer();
     setGeoHint(false);
   });
@@ -1070,7 +1186,6 @@ function makeMap(){
     style: styleFeature,
     onEachFeature: function(feature, lyr){
       const key = shortName(feature.properties.name);
-      lyr.bindTooltip(key, {sticky:true, direction:"top", className:"ptip", opacity:1});
       lyr.on("click", function(){
         selectProvince(key, true);
       });
@@ -1117,6 +1232,22 @@ function makeMap(){
     syncAdminLayers();
   });
   m.on("zoomend moveend", function(){
+    let changed = false;
+    if (district && !cityLayerIsDistrict && districtAmount() === 0){
+      district = "";
+      changed = true;
+    }
+    if (city && cityAmount() === 0){
+      city = "";
+      district = "";
+      changed = true;
+    }
+    if (changed){
+      renderCrumbs();
+      renderChips();
+      renderList();
+      writeHash();
+    }
     updateLabelVisibility();
     syncAdminLayers();
   });
@@ -1167,6 +1298,7 @@ function resetChina(){
   province = "";
   city = "";
   district = "";
+  activeDistrictCity = "";
   cityLayerAdcode = "";
   districtLayerAdcode = "";
   hideCityLayer();
@@ -1184,6 +1316,7 @@ function selectProvince(key, fromMap, keepFocus){
   province = key;
   city = "";
   district = "";
+  activeDistrictCity = "";
   cityLayerAdcode = "";
   districtLayerAdcode = "";
   hideCityLayer();
@@ -1214,13 +1347,14 @@ function selectCity(key, fromMap, keepFocus){
   if (city === key && !district && !keepFocus){
     city = "";
     district = "";
+    activeDistrictCity = "";
     focusProvince(province);
     refresh();
     return;
   }
   city = key;
   district = "";
-  if (!keepFocus) focusAdminLayer(cityLayer, key, 9);
+  if (!keepFocus) focusAdminLayer(cityLayer, key, 9.5);
   refresh();
   if (fromMap && window.innerWidth <= 860){
     const panel = document.querySelector(".panel");
