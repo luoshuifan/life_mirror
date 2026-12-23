@@ -421,7 +421,7 @@ function updateDetailLayer(){
   if (layer) layer.setStyle(styleFeature);
   if (cityLayer) cityLayer.setStyle(styleCityFeature);
   if (districtLayer) districtLayer.setStyle(styleDistrictFeature);
-  const show = map.getZoom() >= DETAIL_ZOOM && districtAmount() < 0.55;
+  const show = map.getZoom() >= DETAIL_ZOOM;
   if (!show){
     clearDetailMarkers();
     return;
@@ -890,14 +890,20 @@ function cityFeatureByKey(key){
   return lyr && lyr.feature;
 }
 
+function detachMarkers(list){
+  list.forEach(function(item){
+    if (map && map.hasLayer(item.mk)) map.removeLayer(item.mk);
+  });
+}
+
 function hideCityLayer(){
   if (cityLayer && map && map.hasLayer(cityLayer)) map.removeLayer(cityLayer);
-  cityMarkers = clearMarkers(cityMarkers);
+  detachMarkers(cityMarkers);
 }
 
 function hideDistrictLayer(){
   if (districtLayer && map && map.hasLayer(districtLayer)) map.removeLayer(districtLayer);
-  districtMarkers = clearMarkers(districtMarkers);
+  detachMarkers(districtMarkers);
 }
 
 function bindAdminLayer(group, kind){
@@ -994,7 +1000,7 @@ function syncAdminLayers(){
   ensureCityGeo(adcode).then(function(geo){
     if (!geo || provinceAdcode(province) !== adcode || !(province && cityAmount() > 0)) return;
     setGeoHint(false);
-    if (cityLayerAdcode !== adcode || !cityLayer){
+    if (cityLayerAdcode !== adcode || !cityLayer || !cityMarkers.length){
       cityLayerAdcode = adcode;
       buildCityLayer(geo);
     }
@@ -1031,7 +1037,7 @@ function syncDistrictLayer(provinceCode){
     const still = city || cityAtCenter();
     if (still !== focusCity) return;
     setGeoHint(false);
-    if (districtLayerAdcode !== String(adcode) || !districtLayer){
+    if (districtLayerAdcode !== String(adcode) || !districtLayer || !districtMarkers.length){
       districtLayerAdcode = String(adcode);
       buildDistrictLayer(geo);
     }
