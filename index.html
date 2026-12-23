@@ -63,6 +63,11 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .plabel.onblue{color:#0f2740;text-shadow:0 0 3px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.45)}
 .wlabel{background:transparent;border:0;box-shadow:none;color:rgba(215,222,232,.28);font-size:11px;font-weight:500;line-height:16px;text-align:center;text-shadow:0 0 3px #0e1218;white-space:nowrap;pointer-events:none}
 .clabel{background:transparent;border:0;box-shadow:none;color:#e8ecf1;font-size:16px;font-weight:700;line-height:22px;text-align:center;letter-spacing:2px;text-shadow:0 0 4px #0e1218,0 0 8px #0e1218;white-space:nowrap;pointer-events:none}
+.leaflet-interactive{transition:fill-opacity .35s ease,fill .35s ease,stroke .35s ease,stroke-width .35s ease}
+.dmark{background:transparent;border:0}
+.dmark .pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--guide)}
+.dmark.visit .pin{background:var(--visit)}
+.dlabel{background:rgba(16,20,26,.9);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:none}
 @media (max-width:860px){
   .wrap{padding:12px}
   header{align-items:flex-start}
@@ -94,8 +99,8 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/world.js?v=20261223a"></script>
 <script src="data/china.js?v=20261223a"></script>
-<script src="data/trips.js?v=20261223c"></script>
-<script src="data/guides.js?v=20261223b"></script>
+<script src="data/trips.js?v=20261223d"></script>
+<script src="data/guides.js?v=20261223c"></script>
 <script>
 const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
@@ -119,6 +124,8 @@ let worldMarkers = [];
 let chinaMarker = null;
 let userMoved = false;
 let fitting = false;
+let detailMarkers = [];
+const DETAIL_ZOOM = 7;
 
 function shortName(name){
   return String(name || "").replace(/壮族自治区|回族自治区|维吾尔自治区|特别行政区|自治区|省|市/g, "");
@@ -185,18 +192,94 @@ function fillOpacity(tone){
   return 0.96;
 }
 
+function detailAmount(){
+  if (!map) return 0;
+  const zoom = map.getZoom();
+  if (zoom <= 6) return 0;
+  if (zoom >= 8) return 1;
+  return (zoom - 6) / 2;
+}
+
 function styleFeature(feature){
   const name = feature.properties && feature.properties.name;
   const key = shortName(name);
   const tone = provinceTone(key);
   const selected = province && key === province;
   const dimmed = province && key !== province;
+  let opacity = dimmed ? Math.min(0.42, fillOpacity(tone)) : fillOpacity(tone);
+  if (tone !== "idle") opacity = opacity * (1 - 0.58 * detailAmount());
   return {
     color: selected ? "#ffffff" : COLOR.line,
     weight: selected ? 3 : 1,
     fillColor: COLOR[tone],
-    fillOpacity: dimmed ? Math.min(0.42, fillOpacity(tone)) : fillOpacity(tone)
+    fillOpacity: opacity
   };
+}
+
+function detailItems(){
+  const items = [];
+  if (active.visit){
+    shownTrips().forEach(function(t){
+      if (t.lat == null || t.lon == null) return;
+      const ps = t.provinces || [];
+      if (province && ps.indexOf(province) < 0) return;
+      items.push({title:t.short || t.title, href:t.href, lat:t.lat, lon:t.lon, tone:"visit", province:ps.join("、")});
+    });
+  }
+  if (active.guide){
+    GUIDES.forEach(function(g){
+      if (g.lat == null || g.lon == null) return;
+      if (province && g.province !== province) return;
+      items.push({title:g.short || g.title, href:g.href, lat:g.lat, lon:g.lon, tone:"guide", province:g.province || ""});
+    });
+  }
+  return items;
+}
+
+function clearDetailMarkers(){
+  detailMarkers.forEach(function(mk){
+    if (map && map.hasLayer(mk)) map.removeLayer(mk);
+  });
+  detailMarkers = [];
+}
+
+function updateDetailLayer(){
+  if (!map) return;
+  if (layer) layer.setStyle(styleFeature);
+  const show = map.getZoom() >= DETAIL_ZOOM;
+  if (!show){
+    clearDetailMarkers();
+    return;
+  }
+  const items = detailItems();
+  const keep = {};
+  items.forEach(function(item){ keep[item.href] = item; });
+  detailMarkers = detailMarkers.filter(function(mk){
+    if (keep[mk._href]) return true;
+    if (map.hasLayer(mk)) map.removeLayer(mk);
+    return false;
+  });
+  const have = {};
+  detailMarkers.forEach(function(mk){ have[mk._href] = true; });
+  items.forEach(function(item){
+    if (have[item.href]) return;
+    const mk = L.marker([item.lat, item.lon], {
+      keyboard: true,
+      icon: L.divIcon({
+        className: "dmark" + (item.tone === "visit" ? " visit" : ""),
+        html: '<div class="pin"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+      })
+    });
+    mk._href = item.href;
+    mk.bindTooltip(item.title, {permanent:true, direction:"top", className:"dlabel", offset:[0, -8], opacity:1});
+    mk.on("click", function(){
+      if (item.href) location.href = item.href;
+    });
+    mk.addTo(map);
+    detailMarkers.push(mk);
+  });
 }
 
 function renderChips(){
@@ -289,6 +372,7 @@ function refresh(){
   renderList();
   writeHash();
   updateLabelVisibility();
+  updateDetailLayer();
   document.querySelectorAll("#modes button").forEach(function(btn){
     const m = btn.getAttribute("data-mode");
     const on = !!active[m];
@@ -523,10 +607,11 @@ function updateLabelVisibility(){
   }else if (!map.hasLayer(chinaMarker)){
     chinaMarker.addTo(map);
   }
+  updateDetailLayer();
 }
 
 function makeMap(){
-  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:2, maxZoom:10}).setView(CHINA_CENTER, 4);
+  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:2, maxZoom:10, zoomSnap:0.25, zoomDelta:0.5}).setView(CHINA_CENTER, 4);
   L.geoJSON(WORLD, {
     style: {color: COLOR.worldLine, weight: 0.8, fillColor: COLOR.world, fillOpacity: 1},
     interactive: false,
@@ -582,6 +667,7 @@ function makeMap(){
     interactive: false
   }).addTo(m);
   m.setView(CHINA_CENTER, 4);
+  m.on("zoom", function(){ if (layer) layer.setStyle(styleFeature); });
   m.on("zoomend moveend", updateLabelVisibility);
   const ResetCtrl = L.Control.extend({
     options: {position: "topleft"},
