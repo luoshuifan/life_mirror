@@ -667,7 +667,10 @@ function makeMap(){
     interactive: false
   }).addTo(m);
   m.setView(CHINA_CENTER, 4);
-  m.on("zoom", function(){ if (layer) layer.setStyle(styleFeature); });
+  m.on("zoom", function(){
+    if (layer) layer.setStyle(styleFeature);
+    updateDetailLayer();
+  });
   m.on("zoomend moveend", updateLabelVisibility);
   const ResetCtrl = L.Control.extend({
     options: {position: "topleft"},
