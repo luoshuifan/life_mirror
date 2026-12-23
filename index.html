@@ -34,7 +34,6 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .panel .hd .t{color:var(--text);font-size:15px;font-weight:600}
 .panel .hd .c{color:var(--dim);font-size:12px}
 .plist{flex:1;overflow:auto;padding:6px;min-height:120px}
-.panel .ft{padding:10px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
 .plist .empty{color:var(--dim);font-size:13px;padding:20px 12px;text-align:center}
 .backall{margin-top:12px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--accent);font:inherit;font-size:13px;cursor:pointer}
 .pitem{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 10px 8px 24px;color:var(--text);font:inherit;cursor:pointer;text-decoration:none}
@@ -87,7 +86,6 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
     <div class="hd" id="listHead"><span class="t">全部省份</span><span class="c">3 条</span></div>
     <div class="chips" id="chips"></div>
     <div class="plist" id="plist" tabindex="-1"></div>
-    <div class="ft" id="listFoot">点省份筛选，点条目进入对应页面</div>
   </aside>
 </div>
 
@@ -233,7 +231,6 @@ function renderList(){
   if (!total){
     const back = province ? '<div><button type="button" class="backall" id="backAll">回到全部</button></div>' : "";
     document.getElementById("plist").innerHTML = '<div class="empty">' + emptyText() + back + '</div>';
-    document.getElementById("listFoot").textContent = "点省份筛选，点条目进入对应页面";
     const backBtn = document.getElementById("backAll");
     if (backBtn) backBtn.addEventListener("click", resetChina);
     return;
@@ -249,10 +246,6 @@ function renderList(){
   }
   document.getElementById("plist").innerHTML = html.join("");
   bindListHover();
-  const foot = [];
-  if (active.visit) foot.push("已攻略");
-  if (active.guide) foot.push("攻略中");
-  document.getElementById("listFoot").textContent = "点省份筛选，点条目进入对应页面";
 }
 
 function highlightList(key){
