@@ -19,6 +19,7 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .skip:focus{left:12px}
 .modes{display:flex;flex-wrap:wrap;gap:8px}
 .modes button,.chips button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.modes button[hidden]{display:none}
 .modes button.on{background:rgba(92,196,255,.16);border-color:var(--accent);color:var(--text)}
 .modes button[data-mode="guide"].on{background:rgba(143,212,255,.12);border-color:#8fd4ff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -75,7 +76,7 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 <header>
   <h1>天涯海角</h1>
   <div class="modes" id="modes">
-    <button type="button" data-mode="visit" class="on" aria-pressed="true"><i class="dot" style="background:var(--visit)"></i>已攻略</button>
+    <button type="button" data-mode="visit" class="on" aria-pressed="true" id="visitMode" hidden><i class="dot" style="background:var(--visit)"></i>已攻略</button>
     <button type="button" data-mode="guide" class="on" aria-pressed="true"><i class="dot" style="background:var(--guide)"></i>攻略中</button>
   </div>
 </header>
@@ -83,7 +84,7 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 <div class="stage">
   <div class="mapwrap"><div class="map" id="mapMain"></div><div class="mapload" id="mapLoad">地图加载中</div></div>
   <aside class="panel" id="listPanel">
-    <div class="hd" id="listHead"><span class="t">全部省份</span><span class="c">3 条</span></div>
+    <div class="hd" id="listHead"><span class="t">全部省份</span><span class="c">1 条</span></div>
     <div class="chips" id="chips"></div>
     <div class="plist" id="plist" tabindex="-1"></div>
   </aside>
@@ -93,7 +94,7 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/world.js?v=20261223a"></script>
 <script src="data/china.js?v=20261223a"></script>
-<script src="data/trips.js?v=20261223b"></script>
+<script src="data/trips.js?v=20261223c"></script>
 <script src="data/guides.js?v=20261223b"></script>
 <script>
 const TRIPS = window.TRIPS || [];
@@ -123,9 +124,13 @@ function shortName(name){
   return String(name || "").replace(/壮族自治区|回族自治区|维吾尔自治区|特别行政区|自治区|省|市/g, "");
 }
 
+function shownTrips(){
+  return TRIPS.filter(function(t){ return !t.hidden; });
+}
+
 function visitProvinces(){
   const set = {};
-  TRIPS.forEach(function(t){ (t.provinces || []).forEach(function(p){ set[p] = true; }); });
+  shownTrips().forEach(function(t){ (t.provinces || []).forEach(function(p){ set[p] = true; }); });
   return set;
 }
 
@@ -147,7 +152,7 @@ function itemsFor(prov){
   const visit = [];
   const guide = [];
   if (active.visit){
-    TRIPS.forEach(function(t){
+    shownTrips().forEach(function(t){
       const ps = t.provinces || [];
       if (!prov || ps.indexOf(prov) >= 0){
         visit.push({title:t.short || t.title, href:t.href, province:ps.join("、"), kind:t.kind || ""});
@@ -647,6 +652,15 @@ function syncMap(){
   map.invalidateSize();
   if (!userMoved) fitChina();
   updateLabelVisibility();
+}
+
+if (!shownTrips().length){
+  active.visit = false;
+  const visitBtn = document.getElementById("visitMode");
+  if (visitBtn) visitBtn.hidden = true;
+}else{
+  const visitBtn = document.getElementById("visitMode");
+  if (visitBtn) visitBtn.hidden = false;
 }
 
 document.querySelectorAll("#modes button").forEach(function(btn){

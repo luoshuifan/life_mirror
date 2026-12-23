@@ -10,7 +10,8 @@ window.TRIPS = [
     "kind": "度假",
     "tags": ["天池", "温泉", "国庆前", "沈阳中转"],
     "provinces": ["辽宁", "吉林", "黑龙江"],
-    "href": "长白山-哈尔滨-2026秋-demo/index.html"
+    "href": "长白山-哈尔滨-2026秋-demo/index.html",
+    "hidden": true
   },
   {
     "id": "maclehose-trail-2026-autumn",
@@ -23,6 +24,7 @@ window.TRIPS = [
     "kind": "徒步",
     "tags": ["麦理浩径", "百公里", "露营", "深圳往返"],
     "provinces": ["香港"],
-    "href": "麦理浩径-2026秋/index.html"
+    "href": "麦理浩径-2026秋/index.html",
+    "hidden": true
   }
 ];
