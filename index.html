@@ -22,6 +22,10 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .modes button[hidden]{display:none}
 .modes button.on{background:rgba(92,196,255,.16);border-color:var(--accent);color:var(--text)}
 .modes button[data-mode="guide"].on{background:rgba(143,212,255,.12);border-color:#8fd4ff}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;color:var(--dim);font-size:13px}
+.crumbs button{background:transparent;border:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0;min-height:32px}
+.crumbs .here{color:var(--text)}
+.crumbs .sep{color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .chips button{min-height:44px;padding:8px 12px;background:var(--card);color:var(--text)}
 .chips button.on{border-color:var(--accent);color:var(--accent)}
@@ -68,6 +72,10 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 .dmark .pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--guide)}
 .dmark.visit .pin{background:var(--visit)}
 .dlabel{background:rgba(16,20,26,.9);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:none}
+.clabel2,.dlabel2{background:transparent;border:0;box-shadow:none;color:#d7dee8;font-size:11px;font-weight:600;line-height:16px;text-align:center;text-shadow:0 1px 3px rgba(10,18,30,.92),0 0 6px rgba(10,18,30,.8);white-space:nowrap;pointer-events:none}
+.dlabel2{font-size:10px}
+.clabel2.onblue,.dlabel2.onblue{color:#0f2740;text-shadow:0 0 3px rgba(255,255,255,.7),0 1px 2px rgba(255,255,255,.45)}
+.geohint{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(16,20,26,.88);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:4px 8px;font-size:12px;display:none}
 @media (max-width:860px){
   .wrap{padding:12px}
   header{align-items:flex-start}
@@ -86,8 +94,9 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
   </div>
 </header>
 
+<div class="crumbs" id="crumbs"></div>
 <div class="stage">
-  <div class="mapwrap"><div class="map" id="mapMain"></div><div class="mapload" id="mapLoad">地图加载中</div></div>
+  <div class="mapwrap"><div class="map" id="mapMain"></div><div class="mapload" id="mapLoad">地图加载中</div><div class="geohint" id="geoHint">正在加载下级轮廓</div></div>
   <aside class="panel" id="listPanel">
     <div class="hd" id="listHead"><span class="t">全部省份</span><span class="c">1 条</span></div>
     <div class="chips" id="chips"></div>
@@ -100,7 +109,7 @@ h1{margin:0;font-size:24px;letter-spacing:.02em}
 <script src="data/world.js?v=20261223a"></script>
 <script src="data/china.js?v=20261223a"></script>
 <script src="data/trips.js?v=20261223d"></script>
-<script src="data/guides.js?v=20261223c"></script>
+<script src="data/guides.js?v=20261223e"></script>
 <script>
 const TRIPS = window.TRIPS || [];
 const GUIDES = window.GUIDES || [];
@@ -116,19 +125,85 @@ const WORLD_FAR = {Russia:1, Mongolia:1, India:1, Japan:1};
 const WORLD_NEAR = {Mongolia:1, Russia:1, "North Korea":1, "South Korea":1, Japan:1, Vietnam:1, Laos:1, Myanmar:1, India:1, Bhutan:1, Nepal:1, Pakistan:1, Afghanistan:1, Tajikistan:1, Kyrgyzstan:1, Kazakhstan:1, Philippines:1};
 const PROVINCE_RANK = ["新疆","西藏","内蒙古","青海","四川","黑龙江","甘肃","云南","广西","湖南","湖北","河南","陕西","吉林","河北","山西","江西","安徽","辽宁","广东","贵州","福建","山东","江苏","浙江","台湾","宁夏","重庆","海南","北京","天津","上海","香港","澳门"];
 const active = {visit: true, guide: true};
+const GEO_VER = "20261223e";
 let province = "";
+let city = "";
+let district = "";
 let map;
 let layer;
+let cityLayer = null;
+let districtLayer = null;
+let cityLayerAdcode = "";
+let districtLayerAdcode = "";
+let cityLayerIsDistrict = false;
 let provinceMarkers = [];
 let worldMarkers = [];
+let cityMarkers = [];
+let districtMarkers = [];
 let chinaMarker = null;
 let userMoved = false;
 let fitting = false;
 let detailMarkers = [];
+const scriptLoads = {};
 const DETAIL_ZOOM = 7;
 
 function shortName(name){
   return String(name || "").replace(/壮族自治区|回族自治区|维吾尔自治区|特别行政区|自治区|省|市/g, "");
+}
+
+function shortAdmin(name){
+  let text = String(name || "");
+  text = text.replace(/特别行政区$/, "");
+  text = text.replace(/壮族自治区$|回族自治区$|维吾尔自治区$|自治区$/, "");
+  text = text.replace(/自治州$|自治县$|自治旗$/, "");
+  text = text.replace(/地区$|盟$|林区$/, "");
+  text = text.replace(/市$/, "");
+  text = text.replace(/区$|县$|旗$/, "");
+  text = text.replace(/堂区$/, "");
+  text = text.replace(/(?:[\u4e00-\u9fff]{1,4}族)+$/, "");
+  return text;
+}
+
+function loadScript(src){
+  if (scriptLoads[src]) return scriptLoads[src];
+  scriptLoads[src] = new Promise(function(resolve, reject){
+    const tag = document.createElement("script");
+    tag.src = src;
+    tag.onload = function(){ resolve(); };
+    tag.onerror = function(){ reject(new Error(src)); };
+    document.head.appendChild(tag);
+  });
+  return scriptLoads[src];
+}
+
+function setGeoHint(show){
+  const el = document.getElementById("geoHint");
+  if (el) el.style.display = show ? "block" : "none";
+}
+
+function provinceAdcode(key){
+  let found = "";
+  (GEO.features || []).forEach(function(feature){
+    const props = feature.properties || {};
+    if (shortName(props.name) === key) found = String(props.adcode || "");
+  });
+  return found;
+}
+
+function cityAmount(){
+  if (!map || !province) return 0;
+  const zoom = map.getZoom();
+  if (zoom <= 6.6) return 0;
+  if (zoom >= 7.2) return 1;
+  return (zoom - 6.6) / 0.6;
+}
+
+function districtAmount(){
+  if (!map || !province || cityLayerIsDistrict) return 0;
+  const zoom = map.getZoom();
+  if (zoom <= 8.6) return 0;
+  if (zoom >= 9.2) return 1;
+  return (zoom - 8.6) / 0.6;
 }
 
 function shownTrips(){
@@ -147,43 +222,109 @@ function guideProvinces(){
   return set;
 }
 
-function provinceTone(key){
-  const v = active.visit && visitProvinces()[key];
-  const g = active.guide && guideProvinces()[key];
-  if (v) return "visit";
-  if (g) return "guide";
+function toneFromFlags(visit, guide){
+  if (visit) return "visit";
+  if (guide) return "guide";
   return "idle";
 }
 
-function itemsFor(prov){
+function provinceTone(key){
+  const v = active.visit && visitProvinces()[key];
+  const g = active.guide && guideProvinces()[key];
+  return toneFromFlags(v, g);
+}
+
+function cityTone(cityKey, asDistrict){
+  let visit = false;
+  let guide = false;
+  if (active.visit){
+    shownTrips().forEach(function(t){
+      if (asDistrict){
+        if ((t.district || "") === cityKey) visit = true;
+      }else if ((t.city || "") === cityKey) visit = true;
+    });
+  }
+  if (active.guide){
+    GUIDES.forEach(function(g){
+      if (asDistrict){
+        if ((g.district || "") === cityKey) guide = true;
+      }else if ((g.city || "") === cityKey) guide = true;
+    });
+  }
+  return toneFromFlags(visit, guide);
+}
+
+function districtTone(districtKey){
+  return cityTone(districtKey, true);
+}
+
+function placeMatch(itemProvince, itemCity, itemDistrict){
+  if (province && itemProvince !== province) return false;
+  if (city && itemCity !== city) return false;
+  if (district && itemDistrict !== district) return false;
+  return true;
+}
+
+function itemsFor(){
   const visit = [];
   const guide = [];
   if (active.visit){
     shownTrips().forEach(function(t){
       const ps = t.provinces || [];
-      if (!prov || ps.indexOf(prov) >= 0){
-        visit.push({title:t.short || t.title, href:t.href, province:ps.join("、"), kind:t.kind || ""});
-      }
+      const hit = !province || ps.indexOf(province) >= 0;
+      if (!hit) return;
+      if (city && (t.city || "") !== city) return;
+      if (district && (t.district || "") !== district) return;
+      visit.push({
+        title:t.short || t.title,
+        href:t.href,
+        province:ps.join("、"),
+        city:t.city || "",
+        district:t.district || "",
+        kind:t.kind || ""
+      });
     });
   }
   if (active.guide){
     GUIDES.forEach(function(g){
-      if (!prov || g.province === prov){
-        guide.push({title:g.short || g.title, href:g.href, province:g.province, kind:g.kind || ""});
-      }
+      if (!placeMatch(g.province, g.city || "", g.district || "")) return;
+      guide.push({
+        title:g.short || g.title,
+        href:g.href,
+        province:g.province,
+        city:g.city || "",
+        district:g.district || "",
+        kind:g.kind || ""
+      });
     });
   }
   return {visit: visit, guide: guide};
 }
 
+function currentPlaceTitle(){
+  if (district) return district;
+  if (city) return city;
+  if (province) return province;
+  return "全部省份";
+}
+
 function writeHash(){
-  const next = province ? ("#" + encodeURIComponent(province)) : (location.pathname + location.search);
-  if (province) history.replaceState(null, "", next);
+  const parts = [];
+  if (province) parts.push(province);
+  if (city) parts.push(city);
+  if (district) parts.push(district);
+  if (parts.length) history.replaceState(null, "", "#" + parts.map(encodeURIComponent).join("/"));
   else history.replaceState(null, "", location.pathname + location.search);
 }
 
+function readHashPlace(){
+  const raw = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+  const parts = raw.split("/").map(function(part){ return part.trim(); }).filter(Boolean);
+  return {province: parts[0] || "", city: parts[1] || "", district: parts[2] || ""};
+}
+
 function readHashProvince(){
-  return decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+  return readHashPlace().province;
 }
 
 function fillOpacity(tone){
@@ -208,9 +349,41 @@ function styleFeature(feature){
   const dimmed = province && key !== province;
   let opacity = dimmed ? Math.min(0.42, fillOpacity(tone)) : fillOpacity(tone);
   if (tone !== "idle") opacity = opacity * (1 - 0.58 * detailAmount());
+  if (selected) opacity = opacity * (1 - 0.82 * cityAmount());
   return {
     color: selected ? "#ffffff" : COLOR.line,
     weight: selected ? 3 : 1,
+    fillColor: COLOR[tone],
+    fillOpacity: opacity
+  };
+}
+
+function styleCityFeature(feature){
+  const key = shortAdmin(feature.properties && feature.properties.name);
+  const tone = cityTone(key, cityLayerIsDistrict);
+  const selected = cityLayerIsDistrict ? (district && key === district) : (city && key === city);
+  const dimmed = cityLayerIsDistrict ? (district && key !== district) : (city && key !== city);
+  let opacity = dimmed ? Math.min(0.38, fillOpacity(tone)) : fillOpacity(tone);
+  opacity = opacity * cityAmount();
+  if (!cityLayerIsDistrict && city && key === city) opacity = opacity * (1 - 0.78 * districtAmount());
+  return {
+    color: selected ? "#ffffff" : "#5b6b7d",
+    weight: selected ? 2 : 1,
+    fillColor: COLOR[tone],
+    fillOpacity: opacity
+  };
+}
+
+function styleDistrictFeature(feature){
+  const key = shortAdmin(feature.properties && feature.properties.name);
+  const tone = districtTone(key);
+  const selected = district && key === district;
+  const dimmed = district && key !== district;
+  let opacity = dimmed ? Math.min(0.38, fillOpacity(tone)) : fillOpacity(tone);
+  opacity = opacity * districtAmount();
+  return {
+    color: selected ? "#ffffff" : "#6a7a8c",
+    weight: selected ? 2 : 0.8,
     fillColor: COLOR[tone],
     fillOpacity: opacity
   };
@@ -246,7 +419,9 @@ function clearDetailMarkers(){
 function updateDetailLayer(){
   if (!map) return;
   if (layer) layer.setStyle(styleFeature);
-  const show = map.getZoom() >= DETAIL_ZOOM;
+  if (cityLayer) cityLayer.setStyle(styleCityFeature);
+  if (districtLayer) districtLayer.setStyle(styleDistrictFeature);
+  const show = map.getZoom() >= DETAIL_ZOOM && districtAmount() < 0.55;
   if (!show){
     clearDetailMarkers();
     return;
@@ -282,39 +457,72 @@ function updateDetailLayer(){
   });
 }
 
+function renderCrumbs(){
+  const el = document.getElementById("crumbs");
+  if (!el) return;
+  const html = [];
+  html.push('<button type="button" data-crumb="china">全国</button>');
+  if (province){
+    html.push('<span class="sep">/</span>');
+    html.push('<button type="button" data-crumb="province"' + (!city && !district ? ' class="here"' : "") + '>' + province + '</button>');
+  }
+  if (city){
+    html.push('<span class="sep">/</span>');
+    html.push('<button type="button" data-crumb="city"' + (!district ? ' class="here"' : "") + '>' + city + '</button>');
+  }
+  if (district){
+    html.push('<span class="sep">/</span>');
+    html.push('<span class="here">' + district + '</span>');
+  }
+  el.innerHTML = html.join("");
+  el.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const kind = btn.getAttribute("data-crumb");
+      if (kind === "china") resetChina();
+      else if (kind === "province") selectProvince(province, false, true);
+      else if (kind === "city") selectCity(city, false, true);
+    });
+  });
+}
+
 function renderChips(){
-  const html = ['<button type="button" data-province="" class="' + (!province ? "on" : "") + '">全部</button>'];
-  if (province) html.push('<button type="button" data-province="' + province + '" class="on">' + province + '</button>');
+  const html = ['<button type="button" data-level="china" class="' + (!province ? "on" : "") + '">全部</button>'];
+  if (province) html.push('<button type="button" data-level="province" class="' + (!city ? "on" : "") + '">' + province + '</button>');
+  if (city) html.push('<button type="button" data-level="city" class="' + (!district ? "on" : "") + '">' + city + '</button>');
+  if (district) html.push('<button type="button" data-level="district" class="on">' + district + '</button>');
   document.getElementById("chips").innerHTML = html.join("");
   document.querySelectorAll("#chips button").forEach(function(btn){
     btn.addEventListener("click", function(){
-      const next = btn.getAttribute("data-province") || "";
-      if (!next) resetChina();
-      else selectProvince(next, false);
+      const level = btn.getAttribute("data-level") || "";
+      if (level === "china") resetChina();
+      else if (level === "province") selectProvince(province, false, true);
+      else if (level === "city") selectCity(city, false, true);
     });
   });
 }
 
 function itemHtml(item){
-  const line = [item.province, item.kind].filter(Boolean).join(" · ");
+  const place = district ? (item.district || item.city || item.province) : (city ? (item.city || item.province) : item.province);
+  const line = [place, item.kind].filter(Boolean).join(" · ");
   const inner = '<span class="txt"><span class="n">' + item.title + '</span><span class="m">' + line + '</span></span><span class="go" aria-hidden="true">›</span>';
-  const attrs = ' data-provinces="' + (item.province || "") + '"';
+  const attrs = ' data-provinces="' + (item.province || "") + '" data-city="' + (item.city || "") + '" data-district="' + (item.district || "") + '"';
   if (!item.href) return '<div class="pitem"' + attrs + '>' + inner + '</div>';
   return '<a class="pitem" href="' + item.href + '"' + attrs + '>' + inner + '</a>';
 }
 
 function emptyText(){
   if (!active.visit && !active.guide) return "先打开上方的「已攻略」或「攻略中」";
+  const place = currentPlaceTitle();
   if (!province) return "还没有这类记录";
-  if (active.visit && !active.guide && guideProvinces()[province]) return province + "还没有已攻略记录，可打开「攻略中」查看";
-  if (!active.visit && active.guide && visitProvinces()[province]) return province + "还没有攻略中记录，可打开「已攻略」查看";
-  return province + "还没有这类记录";
+  if (active.visit && !active.guide && guideProvinces()[province] && !city) return province + "还没有已攻略记录，可打开「攻略中」查看";
+  if (!active.visit && active.guide && visitProvinces()[province] && !city) return province + "还没有攻略中记录，可打开「已攻略」查看";
+  return place + "还没有这类记录";
 }
 
 function renderList(){
-  const groups = itemsFor(province);
+  const groups = itemsFor();
   const total = groups.visit.length + groups.guide.length;
-  const title = province ? province : "全部省份";
+  const title = currentPlaceTitle();
   document.getElementById("listHead").innerHTML = '<span class="t">' + title + '</span><span class="c">' + total + " 条</span>";
   if (!total){
     const back = province ? '<div><button type="button" class="backall" id="backAll">回到全部</button></div>' : "";
@@ -368,11 +576,13 @@ function bindListHover(){
 
 function refresh(){
   if (layer) layer.setStyle(styleFeature);
+  renderCrumbs();
   renderChips();
   renderList();
   writeHash();
   updateLabelVisibility();
   updateDetailLayer();
+  syncAdminLayers();
   document.querySelectorAll("#modes button").forEach(function(btn){
     const m = btn.getAttribute("data-mode");
     const on = !!active[m];
@@ -574,6 +784,8 @@ function updateLabelVisibility(){
     const mk = item.mk;
     let show = zoom >= labelMinZoom(item.key);
     if (show && mobile && zoom <= 3 && MOBILE_HIDE_AT_Z3.indexOf(item.key) >= 0 && provinceTone(item.key) === "idle") show = false;
+    if (show && province && item.key === province && cityAmount() > 0.35) show = false;
+    if (show && province && item.key !== province && cityAmount() > 0.55) show = false;
     if (show){
       if (!map.hasLayer(mk)) mk.addTo(map);
     }else if (map.hasLayer(mk)){
@@ -610,8 +822,234 @@ function updateLabelVisibility(){
   updateDetailLayer();
 }
 
+function clearMarkers(list){
+  list.forEach(function(item){
+    if (map && map.hasLayer(item.mk)) map.removeLayer(item.mk);
+  });
+  return [];
+}
+
+function addAdminLabel(feature, bucket, className){
+  const props = feature.properties || {};
+  const pt = props.centroid || props.center;
+  if (!pt) return;
+  const key = shortAdmin(props.name);
+  const mk = L.marker([pt[1], pt[0]], {
+    interactive: false,
+    keyboard: false,
+    icon: L.divIcon({
+      className: className,
+      html: key,
+      iconSize: [64, 16],
+      iconAnchor: [32, 8]
+    })
+  });
+  bucket.push({key:key, mk:mk, tone: className.indexOf("dlabel2") >= 0 ? districtTone(key) : cityTone(key, cityLayerIsDistrict)});
+}
+
+function paintAdminLabels(list, show){
+  list.forEach(function(item){
+    if (show){
+      if (!map.hasLayer(item.mk)) item.mk.addTo(map);
+    }else if (map.hasLayer(item.mk)){
+      map.removeLayer(item.mk);
+    }
+    const el = item.mk.getElement && item.mk.getElement();
+    if (el) el.classList.toggle("onblue", item.tone === "visit" || item.tone === "guide");
+  });
+}
+
+function findAdminLayer(group, key){
+  let found = null;
+  if (!group) return null;
+  group.eachLayer(function(lyr){
+    if (shortAdmin(lyr.feature && lyr.feature.properties && lyr.feature.properties.name) === key) found = lyr;
+  });
+  return found;
+}
+
+function cityAtCenter(){
+  if (!cityLayer || !map) return "";
+  const center = map.getCenter();
+  let best = "";
+  let bestArea = Infinity;
+  cityLayer.eachLayer(function(lyr){
+    const bounds = lyr.getBounds && lyr.getBounds();
+    if (!bounds || !bounds.contains(center)) return;
+    const area = (bounds.getEast() - bounds.getWest()) * (bounds.getNorth() - bounds.getSouth());
+    if (area < bestArea){
+      bestArea = area;
+      best = shortAdmin(lyr.feature && lyr.feature.properties && lyr.feature.properties.name);
+    }
+  });
+  return best;
+}
+
+function cityFeatureByKey(key){
+  const lyr = findAdminLayer(cityLayer, key);
+  return lyr && lyr.feature;
+}
+
+function hideCityLayer(){
+  if (cityLayer && map && map.hasLayer(cityLayer)) map.removeLayer(cityLayer);
+  cityMarkers = clearMarkers(cityMarkers);
+}
+
+function hideDistrictLayer(){
+  if (districtLayer && map && map.hasLayer(districtLayer)) map.removeLayer(districtLayer);
+  districtMarkers = clearMarkers(districtMarkers);
+}
+
+function bindAdminLayer(group, kind){
+  group.eachLayer(function(lyr){
+    const feature = lyr.feature || {};
+    const key = shortAdmin(feature.properties && feature.properties.name);
+    lyr.bindTooltip(key, {sticky:true, direction:"top", className:"ptip", opacity:1});
+    lyr.on("click", function(){
+      if (kind === "district" || cityLayerIsDistrict) selectDistrict(key, true);
+      else selectCity(key, true);
+    });
+    lyr.on("mouseover", function(){
+      lyr.setStyle({weight:2, color:COLOR.on});
+    });
+    lyr.on("mouseout", function(){
+      lyr.setStyle(kind === "district" ? styleDistrictFeature(feature) : styleCityFeature(feature));
+    });
+    lyr.on("add", function(){
+      const path = lyr.getElement && lyr.getElement();
+      if (!path) return;
+      path.setAttribute("tabindex", "0");
+      path.setAttribute("role", "button");
+      path.setAttribute("aria-label", key);
+      path.addEventListener("keydown", function(ev){
+        if (ev.key === "Enter" || ev.key === " "){
+          ev.preventDefault();
+          if (kind === "district" || cityLayerIsDistrict) selectDistrict(key, true);
+          else selectCity(key, true);
+        }
+      });
+    });
+  });
+}
+
+function buildCityLayer(geo){
+  hideCityLayer();
+  hideDistrictLayer();
+  cityMarkers = [];
+  cityLayerIsDistrict = !!(geo.features && geo.features[0] && geo.features[0].properties && geo.features[0].properties.level === "district");
+  cityLayer = L.geoJSON(geo, {
+    style: styleCityFeature,
+    onEachFeature: function(feature){
+      addAdminLabel(feature, cityMarkers, cityLayerIsDistrict ? "dlabel2" : "clabel2");
+    }
+  });
+  bindAdminLayer(cityLayer, cityLayerIsDistrict ? "district" : "city");
+}
+
+function buildDistrictLayer(geo){
+  hideDistrictLayer();
+  districtMarkers = [];
+  districtLayer = L.geoJSON(geo, {
+    style: styleDistrictFeature,
+    onEachFeature: function(feature){
+      addAdminLabel(feature, districtMarkers, "dlabel2");
+    }
+  });
+  bindAdminLayer(districtLayer, "district");
+}
+
+function ensureCityGeo(adcode){
+  window.CITY_GEO = window.CITY_GEO || {};
+  if (window.CITY_GEO[adcode]) return Promise.resolve(window.CITY_GEO[adcode]);
+  return loadScript("data/geo/city/" + adcode + ".js?v=" + GEO_VER).then(function(){
+    return (window.CITY_GEO || {})[adcode];
+  });
+}
+
+function ensureDistrictGeo(adcode){
+  window.DISTRICT_GEO = window.DISTRICT_GEO || {};
+  if (window.DISTRICT_GEO[adcode]) return Promise.resolve(window.DISTRICT_GEO[adcode]);
+  return loadScript("data/geo/district/" + adcode + ".js?v=" + GEO_VER).then(function(){
+    return (window.DISTRICT_GEO || {})[adcode];
+  });
+}
+
+function syncAdminLayers(){
+  if (!map) return;
+  const showCity = !!(province && cityAmount() > 0);
+  if (!showCity){
+    hideCityLayer();
+    hideDistrictLayer();
+    setGeoHint(false);
+    return;
+  }
+  const adcode = provinceAdcode(province);
+  if (!adcode){
+    hideCityLayer();
+    hideDistrictLayer();
+    return;
+  }
+  const ready = window.CITY_GEO && window.CITY_GEO[adcode];
+  if (!ready) setGeoHint(true);
+  ensureCityGeo(adcode).then(function(geo){
+    if (!geo || provinceAdcode(province) !== adcode || !(province && cityAmount() > 0)) return;
+    setGeoHint(false);
+    if (cityLayerAdcode !== adcode || !cityLayer){
+      cityLayerAdcode = adcode;
+      buildCityLayer(geo);
+    }
+    if (!map.hasLayer(cityLayer)) cityLayer.addTo(map);
+    cityLayer.setStyle(styleCityFeature);
+    cityLayer.bringToFront();
+    paintAdminLabels(cityMarkers, cityAmount() > 0.35 && districtAmount() < 0.55);
+    syncDistrictLayer(adcode);
+  }).catch(function(){
+    setGeoHint(false);
+  });
+}
+
+function syncDistrictLayer(provinceCode){
+  if (provinceAdcode(province) !== provinceCode) return;
+  if (cityLayerIsDistrict || districtAmount() <= 0){
+    hideDistrictLayer();
+    paintAdminLabels(cityMarkers, cityAmount() > 0.35);
+    return;
+  }
+  const focusCity = city || cityAtCenter();
+  const feature = cityFeatureByKey(focusCity);
+  const adcode = feature && feature.properties && feature.properties.adcode;
+  const children = feature && feature.properties && feature.properties.childrenNum;
+  if (!focusCity || !adcode || !children){
+    hideDistrictLayer();
+    paintAdminLabels(cityMarkers, cityAmount() > 0.35);
+    return;
+  }
+  const ready = window.DISTRICT_GEO && window.DISTRICT_GEO[String(adcode)];
+  if (!ready) setGeoHint(true);
+  ensureDistrictGeo(String(adcode)).then(function(geo){
+    if (!geo || provinceAdcode(province) !== provinceCode || districtAmount() <= 0) return;
+    const still = city || cityAtCenter();
+    if (still !== focusCity) return;
+    setGeoHint(false);
+    if (districtLayerAdcode !== String(adcode) || !districtLayer){
+      districtLayerAdcode = String(adcode);
+      buildDistrictLayer(geo);
+    }
+    if (!map.hasLayer(districtLayer)) districtLayer.addTo(map);
+    districtLayer.setStyle(styleDistrictFeature);
+    districtLayer.bringToFront();
+    paintAdminLabels(districtMarkers, districtAmount() > 0.35);
+    paintAdminLabels(cityMarkers, false);
+    if (cityLayer) cityLayer.bringToFront();
+    districtLayer.bringToFront();
+  }).catch(function(){
+    hideDistrictLayer();
+    setGeoHint(false);
+  });
+}
+
 function makeMap(){
-  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:2, maxZoom:10, zoomSnap:0.25, zoomDelta:0.5}).setView(CHINA_CENTER, 4);
+  const m = L.map("mapMain", {scrollWheelZoom:true, touchZoom:true, zoomControl:true, attributionControl:false, minZoom:2, maxZoom:12, zoomSnap:0.25, zoomDelta:0.5}).setView(CHINA_CENTER, 4);
   L.geoJSON(WORLD, {
     style: {color: COLOR.worldLine, weight: 0.8, fillColor: COLOR.world, fillOpacity: 1},
     interactive: false,
@@ -670,8 +1108,12 @@ function makeMap(){
   m.on("zoom", function(){
     if (layer) layer.setStyle(styleFeature);
     updateDetailLayer();
+    syncAdminLayers();
   });
-  m.on("zoomend moveend", updateLabelVisibility);
+  m.on("zoomend moveend", function(){
+    updateLabelVisibility();
+    syncAdminLayers();
+  });
   const ResetCtrl = L.Control.extend({
     options: {position: "topleft"},
     onAdd: function(){
@@ -717,18 +1159,81 @@ function focusProvince(key){
 
 function resetChina(){
   province = "";
+  city = "";
+  district = "";
+  cityLayerAdcode = "";
+  districtLayerAdcode = "";
+  hideCityLayer();
+  hideDistrictLayer();
   userMoved = false;
   fitChina();
   refresh();
 }
 
-function selectProvince(key, fromMap){
-  if (province === key){
+function selectProvince(key, fromMap, keepFocus){
+  if (province === key && !city && !district && !keepFocus){
     resetChina();
     return;
   }
   province = key;
+  city = "";
+  district = "";
+  cityLayerAdcode = "";
+  districtLayerAdcode = "";
+  hideCityLayer();
+  hideDistrictLayer();
   focusProvince(key);
+  refresh();
+  if (fromMap && window.innerWidth <= 860){
+    const panel = document.querySelector(".panel");
+    if (panel) panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+}
+
+function focusAdminLayer(group, key, maxZoom){
+  const lyr = findAdminLayer(group, key);
+  if (!map || !lyr) return;
+  userMoved = true;
+  fitting = true;
+  map.fitBounds(lyr.getBounds(), {padding:[28, 28], maxZoom:maxZoom, animate:true});
+  fitting = false;
+}
+
+function selectCity(key, fromMap, keepFocus){
+  if (!key) return;
+  if (cityLayerIsDistrict){
+    selectDistrict(key, fromMap, keepFocus);
+    return;
+  }
+  if (city === key && !district && !keepFocus){
+    city = "";
+    district = "";
+    focusProvince(province);
+    refresh();
+    return;
+  }
+  city = key;
+  district = "";
+  if (!keepFocus) focusAdminLayer(cityLayer, key, 9);
+  refresh();
+  if (fromMap && window.innerWidth <= 860){
+    const panel = document.querySelector(".panel");
+    if (panel) panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+}
+
+function selectDistrict(key, fromMap, keepFocus){
+  if (!key) return;
+  if (district === key && !keepFocus){
+    district = "";
+    if (city) focusAdminLayer(cityLayer, city, 9);
+    else focusProvince(province);
+    refresh();
+    return;
+  }
+  district = key;
+  const group = districtLayer || cityLayer;
+  if (!keepFocus) focusAdminLayer(group, key, 10);
   refresh();
   if (fromMap && window.innerWidth <= 860){
     const panel = document.querySelector(".panel");
@@ -766,10 +1271,12 @@ document.getElementById("skipList").addEventListener("click", function(){
 });
 
 map = makeMap();
-const bootProvince = readHashProvince();
-if (bootProvince && findProvinceLayer(bootProvince)){
-  province = bootProvince;
-  focusProvince(bootProvince);
+const bootPlace = readHashPlace();
+if (bootPlace.province && findProvinceLayer(bootPlace.province)){
+  province = bootPlace.province;
+  city = bootPlace.city || "";
+  district = bootPlace.district || "";
+  focusProvince(bootPlace.province);
 }
 refresh();
 if (!province) fitChina();
@@ -780,12 +1287,19 @@ map.on("dragstart zoomstart", function(){ if (!fitting) userMoved = true; });
 window.addEventListener("resize", syncMap);
 window.addEventListener("orientationchange", function(){ setTimeout(syncMap, 200); });
 window.addEventListener("hashchange", function(){
-  const next = readHashProvince();
-  if (!next){
+  const next = readHashPlace();
+  if (!next.province){
     if (province) resetChina();
     return;
   }
-  if (next !== province && findProvinceLayer(next)) selectProvince(next, false);
+  if (!findProvinceLayer(next.province)) return;
+  province = next.province;
+  city = next.city || "";
+  district = next.district || "";
+  if (district && districtLayer) focusAdminLayer(districtLayer, district, 10);
+  else if (city && cityLayer) focusAdminLayer(cityLayer, city, 8);
+  else focusProvince(province);
+  refresh();
 });
 requestAnimationFrame(syncMap);
 </script>

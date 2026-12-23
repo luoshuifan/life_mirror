@@ -5,6 +5,8 @@ window.GUIDES = [
     "short": "顺德",
     "region": "广东 / 顺德",
     "province": "广东",
+    "city": "佛山",
+    "district": "顺德",
     "summary": "一张地图，图例开关美食、徒步和博物馆",
     "kind": "美食",
     "lat": 22.84,
